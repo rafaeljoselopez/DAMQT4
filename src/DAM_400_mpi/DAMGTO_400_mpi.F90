@@ -1,33 +1,33 @@
 ﻿!  Copyright 2013-2026, Jaime Fernandez Rico, Rafael Lopez, Ignacio Ema,
 !  Guillermo Ramirez, Anmol Kumar, Sachin D. Yeole, Shridhar R. Gadre
-! 
+!
 !  This file is part of DAM_400.
-! 
+!
 !  DAM_400 is free software: you can redistribute it and/or modify
 !  it under the terms of the GNU General Public License as published by
 !  the Free Software Foundation, either version 3 of the License, or
 !  (at your option) any later version.
-! 
+!
 !  DAM_400 is distributed in the hope that it will be useful,
 !  but WITHOUT ANY WARRANTY; without even the implied warranty of
 !  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 !  GNU General Public License for more details.
-! 
+!
 !  You should have received a copy of the GNU General Public License
 !  along with DAM_400.  If not, see <http://www.gnu.org/licenses/>.
 !
 !------------------------------------------------------------------------
-! 
+!
 ! Program for the analytical representation of the molecular density in terms of atomic fragments, these latter given as expansions
 ! of spherical harmonics times radial factors.
-! 
+!
 ! The program fits the radial factors to piecewise functions.
 !
 ! Every piece of the radial factors consist of Chebyshev T polynomials of the variable
-! 
+!
 !      t = 2 (r - l0) / (l1 - l0) - 1
 !
-! where l0 and l1 are the lower and upper boundaries of the corresponding interval of r. 
+! where l0 and l1 are the lower and upper boundaries of the corresponding interval of r.
 !
 ! The polynomials can be (optionally) multiplied by exponentials of minus a given exponent times r
 !
@@ -262,7 +262,7 @@ END MODULE
     mxltot = mxldst + lmaxexp
     mxtpw = 2*lmaxexp+mxlenpol+3
     call consta2    !    Computes and stores further auxiliary constants and functions
-    
+
 !	Allocates buffers for procesors load distribution
     allocate(istav(0:nprocs-1), iendv(0:nprocs-1), ilenv(0:nprocs-1), idispv(0:nprocs-1), stat = ierr)
     if (ierr .ne. 0) then
@@ -274,7 +274,7 @@ END MODULE
     if (abortroot .gt. 0) then
         call error(1,'Stop')
     endif
-        
+
 !     Reads the density matrix
     if (myrank .eq. 0) then
         if (lden) then
@@ -305,7 +305,7 @@ END MODULE
     if (abortroot .gt. 0) then
         call error(1,'Stop')
     endif
-    
+
     CALL MPI_BCAST(istav,nprocs,MPI_INTEGER,0,MPI_COMM_WORLD,ierr)
     CALL MPI_BCAST(iendv,nprocs,MPI_INTEGER,0,MPI_COMM_WORLD,ierr)
 
@@ -361,7 +361,7 @@ END MODULE
         write(6,"('Cutoff for radial factors = ', e12.5)") umbral
         write(6,"('Threshold for radial factors projection = ', e12.5,/)") umbralres
     endif
-    
+
 !     Reads the density matrix chuncks for processors
     if (myrank .eq. 0) then
         if (lden) then
@@ -379,7 +379,7 @@ END MODULE
     if (abortroot .gt. 0) then
         call error(1,'Stop')
     endif
-    
+
 !	Piecewise fitting of the radial factors
     if (lgencontract) then
        call gencontract
@@ -782,7 +782,7 @@ END MODULE
         return
     endif
 
-!	Reads the number of centers, geometry and basis set 
+!	Reads the number of centers, geometry and basis set
     do ia = 1, ncen
         read(15,*) rcen(1,ia), rcen(2,ia), rcen(3,ia), zn(ia)
         if (abs(zn(ia)-re(int(zn(ia) + umbrzn))) .gt. umbrzn) then
@@ -992,7 +992,7 @@ END MODULE
     real(KREAL) :: aux, bux
 
 !	Allocates the array containing the density matrix
-    
+
     allocate(dmat(nbas,nbas), stat = ierr)
     if (ierr .ne. 0) then
         write(6,"('Memory error when allocating dmat.')")
@@ -1073,9 +1073,9 @@ END MODULE
         return
     endif
     close(16)
-    
+
     if ( maxval(ivec) .gt. nbas .or. maxval(jvec) .gt. nbas ) then
-        write(6,"('Index on density matrix higher than number of basis functions.',& 
+        write(6,"('Index on density matrix higher than number of basis functions.',&
             &/'Check whether the density matrix correspond to this basis set.')")
         write(6,*) 'maxval(ivec) = ', maxval(ivec)
         write(6,*) 'maxval(jvec) = ', maxval(jvec)
@@ -1083,9 +1083,9 @@ END MODULE
         abort = 1
         return
     endif
-    
+
     write(6,"(/'Sparse density matrix read from binary file', a,/)") trim(projectname)//".densprsbin"
-        
+
     dmat = cero
     do i = 1, numdvec
         dmat(ivec(i), jvec(i)) = dvec(i)
@@ -1111,7 +1111,7 @@ END MODULE
     integer(KINT) :: i1, i2, ia, ib, ierr, irank, istart, iend, iuni, knt, kntblock, ktot, la, lb, ma, mb, nfa, nfb, nelemden
     logical, allocatable :: lblockaux(:)
     character*4 :: strbux
-    
+
     ktot = 0
     do irank = 0, nprocs-1
         write(strbux,'(i4.2)') irank
@@ -1143,7 +1143,7 @@ END MODULE
             abort = 1
             return
         endif
-#endif  
+#endif
         istart = istav(irank)
         iend = iendv(irank)
         if (ioptaj .eq. 1) then
@@ -1206,7 +1206,7 @@ END MODULE
                 enddo
             endif
             if (ioptaj .ne. 2) then
-!             Two-center blocks                
+!             Two-center blocks
                 do ib = 1, ncen          		! Do over centers (ib)
                     kntblock = kntblock + 1
                     if (ia .eq. ib .or. ngini(ib) .le. 0) then
@@ -1256,7 +1256,7 @@ END MODULE
     integer(KINT) :: i1, i2, ia, ib, ierr, irank, istart, iend, iuni, knt, kntblock, ktot, la, lb, ma, mb, nfa, nfb, nelemden
     logical, allocatable :: lblockaux(:)
     character*4 :: strbux
-    
+
     ktot = 0
     do irank = 0, nprocs-1
         write(strbux,'(i4.2)') irank
@@ -1288,7 +1288,7 @@ END MODULE
             abort = 1
             return
         endif
-#endif  
+#endif
         istart = istav(irank)
         iend = iendv(irank)
         if (nprocs .eq. 1) then
@@ -1329,7 +1329,7 @@ END MODULE
                 enddo
             endif
             if (ioptaj .ne. 2) then
-!             Two-center blocks                
+!             Two-center blocks
                 do ib = 1, ncen          		! Do over centers (ib)
                     kntblock = kntblock + 1
                     if (ia .eq. ib .or. ngini(ib) .le. 0) then
@@ -1370,7 +1370,7 @@ END MODULE
 !
 !	***************************************************************
 !
-!	Subroutine for the piecewise fitting of the density of an atom in a molecule. 
+!	Subroutine for the piecewise fitting of the density of an atom in a molecule.
 !		ioptaj .eq. 1: fits the total density
 !		ioptaj .eq. 2: fits only the one-center terms of the density
 !		otherwise:     fits only the two-center terms of the density
@@ -1735,28 +1735,28 @@ endif
             lchargesbyl = .true.
         endif
     endif
-    
+
     read(12) nelemden
-    
+
     allocate(denvec(nelemden), stat = ierr)
     if (ierr .ne. 0) then
         write(6,"('Memory error when allocating denvec in processor ',i8)") myrank
         abort = 1
         return
     endif
-    
+
     read(12) denvec(1:nelemden)
     read(12) kntblock
 
     call flush(6)
-    
+
     allocate(lblockproc(kntblock), stat = ierr)
     if (ierr .ne. 0) then
         write(6,"('Memory error when allocating lblockproc.')")
         abort = 1
         return
     endif
-    
+
     read(12) lblockproc(1:kntblock)
 
     kntden = 0
@@ -1990,7 +1990,7 @@ endif
                 enddo
             enddo    ! End of Do over centers (ib)
 !			Computes the modules of multipolar moments and stores them in file  filename.mltmod
-!			Since the multipolar moments, are defined as the coefficients that multiply the unnormalized irregular spherical harmonics 
+!			Since the multipolar moments, are defined as the coefficients that multiply the unnormalized irregular spherical harmonics
 !			in the long-range potential, they are multipied here by sqrt((1+delta(m,0)) * (l+|m|)!/(l-|m|)! ) to keep them invariant under rotations
             if (lmultmod) then
                 lm = 0
@@ -2011,7 +2011,7 @@ endif
             endif
         endif
 !
-!	Fits the radial factors	
+!	Fits the radial factors
 !
         knticf = 1
         ishift = (istart-1)*(lmtop*nintervaj+1)
@@ -2089,7 +2089,7 @@ endif
 !	Computes the atomic multipolar moments from the fit and some auxiliary integrals
         call multipolos(ia)
 
-!	Fitting coefficients 
+!	Fitting coefficients
 
 !	Allocates memory for arrays cfrint1, cfrint2l2
         allocate(cfrint1(icfpos(knticf)-1), cfrint2l2(icfpos(knticf)-1), stat = ierr)
@@ -2099,14 +2099,14 @@ endif
             return
         endif
         if (longoutput) write(6,"('Size of cfrint1 and cfrint2l2  = ', i15, ' bytes')") size(cfrint1)
-!	Fits the auxiliary integrals 
+!	Fits the auxiliary integrals
 !         rintr1(la,ma) =  Integrate[ r * fradtr[la,ma,r], {r,r0,l_k}]
 !         rintr2l2 = Integrate[ r**(2*la+2) * fradtr[la,ma,r], {r,l_(k-1),r0}]
         call fitrint(ia)
 ! 	writes data of center ia to file 'projectname'_2016.damqt
         write(10) icfpos(1:knticf)	! pointers to expansion coefficients of radial factors of center ia
         write(10) xajust(1:nintervaj)	! fitting exponents
-!    fitting coeficients 
+!    fitting coeficients
         write(10) cfajust(1:icfpos(knticf)-1)	! Expansion coefficients
 !	multipolar moments
         write(11) rmultiprank(1:lmtop,ia-istart+1)		! multipolar moments of center ia
@@ -2970,7 +2970,7 @@ endif
     real(KREAL) :: aux, bux, cux, Rab
     integer(KINT) :: i, j, k, kmb, l, la, labexp, lb, lbexp, lm, lma, lmbexp, ma, mb, mba
     real(KREAL), parameter :: umbraux = 1.d-20
-! 	parameter (umbraux = 1.d-20) 
+! 	parameter (umbraux = 1.d-20)
     real(KREAL) :: Rabpow(0:mxl)
 
     Rabpow(0) = uno	! Rabpow(i) = (-Rab)**i
@@ -3617,16 +3617,16 @@ endif
 !   ***************************************************************
 !
 !	Subroutine for computing the total atomic multipolar moments and the integrals:
-!		qppart(la,ma,i;ia) = 
+!		qppart(la,ma,i;ia) =
 !			Integrate[ r * fradtr[la,ma,r], {r,l_(i-1),l_i}]
-!		QGpart(la,ma,i;ia) = 
+!		QGpart(la,ma,i;ia) =
 !			Integrate[ r**(2*la+2) * fradtr[la,ma,r], {r,l_(i-1),l_i}]
 !     where  ia  labels the center (atom),
 !	 fradtr[la,ma,r]  stands for the piecewise representation
 !     of the corresponding radial factor, and  (l_(i-1), l_i)  are the
 !     (lower,upper) bounds of the i-th interval..
 !     These integrals are useful for computing the potential,
-!     field and Hellmann-Feynman forces generated by the corresponding component of 
+!     field and Hellmann-Feynman forces generated by the corresponding component of
 !     the atomic electron density (see programs DAMPOT, DAMFIELD, DAMFORCES)
 
    subroutine multipolos(ia)
@@ -3786,11 +3786,11 @@ endif
     enddo   ! End of loop over intervals
     return
     end
-	
+
 !   ***************************************************************
 
 !     Subroutine for fitting the  integrals:
-!          rintr1(la,ma) = Integrate[ r * fradtr[la,ma,r], {r,r0,l_k}] ) 
+!          rintr1(la,ma) = Integrate[ r * fradtr[la,ma,r], {r,r0,l_k}] )
 !          rintr2l2(la,ma) = Integrate[ r**(2*la+2) * fradtr[la,ma,r], {r,l_(k-1),r0}]
 !     with    l_(k-1) < r0 < l_k
 !     where   fradtr[la,ma,r]  stands for the piecewise representation
@@ -3840,7 +3840,7 @@ endif
 !   ***************************************************************
 
 !     Subroutine for computing the  integrals:
-!          rintr1(la,ma) = Integrate[ r * fradtr[la,ma,r], {r,r0,l_k}] ) 
+!          rintr1(la,ma) = Integrate[ r * fradtr[la,ma,r], {r,r0,l_k}] )
 !          rintr2l2(la,ma) = Integrate[ r**(2*la+2) * fradtr[la,ma,r], {r,l_(k-1),r0}]
 !     with    l_(k-1) < r0 < l_k
 !     where   fradtr[la,ma,r]  stands for the piecewise representation
@@ -4760,27 +4760,27 @@ endif
     call subpolP001(mxl+lmaxexp, mxl)
 !
 !	Arrays  i1l1l2, i2l1l2, lml1l2, npl1l2, llm, mlm, ccl1l2
-!	corresponding to the decomposition of the product of two solid spherical harmonics placed in the same center 
+!	corresponding to the decomposition of the product of two solid spherical harmonics placed in the same center
 !	in terms of spherical harmonics placed at the same center.
-!	The meaning of the indices is as follows. 
+!	The meaning of the indices is as follows.
 !	The decomposition of the product is:
 !
 !		z_l^m(r_A) * z_lp^mp(r_A) = sum_la sum_mu  c_{la,mu}^{l,m;lp,mp} * r_A^(2*la) * z_{l+lp-2*la}^{mu}(r_A)
 !
 !	the summation on la runs over:	0 <= la <= min(l,lp,(l+lp-|mu|)/2
 !	the summation on mu contains two terms at most
-!	the values of la and mu, and the corresponding coefficients c_{la,mu}^{l,m;lp,mp} on the r.h.s. are sequentially 
+!	the values of la and mu, and the corresponding coefficients c_{la,mu}^{l,m;lp,mp} on the r.h.s. are sequentially
 !	stored in arrays:  npl1l2 (for la), mlm (for mu), ccl1l2 (for c_{la,mu}^{l,m;lp,mp}).
-!	Besides them, some related indices are stored:  	
-!		llm(lm) --> extractsthe value of  l  corresponding to an index lm, 
-!		mlm(lm) --> extractsthe value of  m  corresponding to an index lm,  
+!	Besides them, some related indices are stored:
+!		llm(lm) --> extractsthe value of  l  corresponding to an index lm,
+!		mlm(lm) --> extractsthe value of  m  corresponding to an index lm,
 !		(l+lp-2*la) * (l+lp-2*la+1) + mu + 1 --> lml1l2   (i.e., the contracted index for the indices in the harmonic on the r.h.s.)
 !	The arrays i1l1l2, and i2l1l1 contain the positions in the arrays at which
 !	the values of la, mu, c_{la,mu}^{l,m;lp,mp}... corresponding to {l,m;lp,mp} start and end
 !	The pairs of indices {l,m} are contracted to a single one as:  lm = l*(l+1)+m+1.
 !	Therefore, the values of la, mu, c_{la,mu}^{l,m;lp,mp}... corresponding to {l,m;lp,mp} start at
 !		i1l1l2(l*(l+1)+m+1,lp*(lp+1)+mp+1)  and end at  i2l1l2(l*(l+1)+m+1,lp*(lp+1)+mp+1)
-!	 
+!
 !	The next loop block determines the size of the arrays
 !
     ikt = 0
@@ -4902,28 +4902,28 @@ endif
 !   *******************************************************************
 !
   subroutine acof
-	USE DAM_400_D
-	USE DAM_400_DATA_D, only: mxltot
-	USE DAM_400_CONST_D
-	implicit none
-	integer(KINT) :: k1, k2, k20, k200, kk, kk0, kk00, l, lp, m, m1, mp, n
-	real(KREAL) :: aux, bux
-	app = cero
+        USE DAM_400_D
+        USE DAM_400_DATA_D, only: mxltot
+        USE DAM_400_CONST_D
+        implicit none
+        integer(KINT) :: k1, k2, k20, k200, kk, kk0, kk00, l, lp, m, m1, mp, n
+        real(KREAL) :: aux, bux
+        app = cero
 !
 !   starting elements app(00,lm)(n) = delta(l,n)
 !
-	k1 = 0
-	do l = 0 , mxltot
+        k1 = 0
+        do l = 0 , mxltot
             do m = 0 , l
                 kk = ind(k1)
                 app(l,kk) = uno
                 k1 = k1 + 1
             enddo
-	enddo
+        enddo
 !
 !   elements app(lm,m'm')(n)
 !
-	do mp = 1 , mxltot
+        do mp = 1 , mxltot
             k2 = ind(mp) + mp
             k20 = ind(mp-1) + mp-1
             do l = mp , mxltot
@@ -4943,11 +4943,11 @@ endif
                     enddo
                 enddo
             enddo
-	enddo
+        enddo
 !
 !   elements app(lm,l'm')(n)
 !
-	do mp = 0 , mxltot
+        do mp = 0 , mxltot
             k200 = 0
             do lp = mp+1 , mxltot
                 k2 = ind(lp) + mp
@@ -4976,9 +4976,9 @@ endif
                     enddo
                 enddo
             enddo
-	enddo
-	return
-	end
+        enddo
+        return
+        end
 !
 !   *******************************************************************
 !
@@ -5173,9 +5173,9 @@ endif
 !   subroutine dlmn
 !
 !   this subroutine generates the matrices dl(m',m;l) for a fixed value
-!   of the orbital quantum number l, and it needs the dl(l-2;m',m) and 
+!   of the orbital quantum number l, and it needs the dl(l-2;m',m) and
 !   dl(l-1;m',m) matrices. this subroutine uses symmetry and recurrence
-!   relations. the matrices dl(m',m;l) are the rotation matrices for   
+!   relations. the matrices dl(m',m;l) are the rotation matrices for
 !   complex spherical harmonics
 !
 !**********************************************************************
@@ -5238,7 +5238,7 @@ endif
         enddo
         isup=isup+1
     enddo
-!	computation of the rotation matrices rl(m',m;l) for real spherical harmonics using the matrices dl(m',m;l) 
+!	computation of the rotation matrices rl(m',m;l) for real spherical harmonics using the matrices dl(m',m;l)
 !	for complex spherical harmonics: see equations 10 to 18 of reference (6)
     rl(0,0,l) = dl(0,0,l)
     cosmal = cosal
@@ -5321,7 +5321,7 @@ endif
     abort = 1
     return
     end
-! 	
+!
 ! 	---------------------------------------------------------------------------------
 !
 !	Polynomials P_k^(LML'M')(0,0,1) of the shift-operators technique in the axis alligned system:
@@ -5381,7 +5381,8 @@ endif
     USE PARALELO
     implicit none
     integer(KINT) :: i, i1, i2, ia, ib, ierr, ii, ishift, j, l, la, lb, lrotar, m, nfa, nfb, nga1, nga2, ngb1, ngb2
-    real(KREAL) :: charge, charge1, charge2, cosal, cosbet, cosga, rab, rna, rnab, rnb, sinal, sinbet, singa, xab, xy, yab, zab
+    real(KREAL) :: charge, chargeneg, chargepos, charge1, charge1neg, charge1pos, charge2, charge2neg, charge2pos
+    real(KREAL) :: cosal, cosbet, cosga, rab, rna, rnab, rnb, sinal, sinbet, singa, xab, xy, yab, zab
     real(KREAL) :: qatomGTO, qtotalGTO
     real(KREAL) :: roaux(-mxl:mxl,-mxl:mxl)
     real(KREAL), allocatable :: mullikenGTO(:,:)
@@ -5394,26 +5395,12 @@ endif
         return
     endif
 
-!    if (myrank .eq. 0) then
-!        open(25,file=trim(projectname)//".mullikenGTO_mpi",form='formatted', iostat=ierr)
-!        if (ierr .ne. 0) then
-!            lchargesbyl = .false.
-!        else
-!            lchargesbyl = .true.
-!        endif
-!        if (lchargesbyl) then
-!            allocate(mullikenGTO(0:lmaxbase,ncen), stat = ierr)
-!            if (ierr .ne. 0) then
-!                lchargesbyl = .false.
-!                close(25)
-!            else
-!                mullikenGTO = cero
-!            endif
-!        endif
-!    endif
-
     charge1 = cero
+    charge1neg = cero
+    charge1pos = cero
     charge2 = cero
+    charge2neg = cero
+    charge2pos = cero
     do ia = 1, ncen
         nga1 = ngini(ia)
         if (nga1 .le. 0) cycle
@@ -5428,10 +5415,12 @@ endif
                 nfb = nf(i2)
                 call gaussoverlap(i1, i2, cero)
                 do m = -min(la,lb), min(la,lb)
-                    charge1 = charge1 + rna * rnb * dmat(nfb+lb+m,nfa+la+m) * sol(abs(m))
-!                    if (myrank .eq. 0 .and. lchargesbyl) then
-!                        mullikenGTO(la,ia) = mullikenGTO(la,ia) + rna * rnb * dmat(nfb+lb+m,nfa+la+m) * sol(abs(m))
-!                    endif
+                    if (rna * rnb * dmat(nfb+lb+m,nfa+la+m) * sol(abs(m)) .gt. cero) then
+                        charge1neg = charge1neg - rna * rnb * dmat(nfb+lb+m,nfa+la+m) * sol(abs(m))
+                    else
+                        charge1pos = charge1pos - rna * rnb * dmat(nfb+lb+m,nfa+la+m) * sol(abs(m))
+                    endif
+                    charge1 = charge1 - rna * rnb * dmat(nfb+lb+m,nfa+la+m) * sol(abs(m))
                 enddo
             enddo
         enddo
@@ -5494,43 +5483,30 @@ endif
                     enddo
                     call gaussoverlap(i1, i2, rab)
                     do m = -min(la,lb), min(la,lb)
-                        charge2 = charge2 + rna * rnb * roblk(m,m) * sol(abs(m))
-!                        if (myrank .eq. 0 .and. lchargesbyl) then
-!                            mullikenGTO(la,ia) = mullikenGTO(la,ia) + umed * rna * rnb * roblk(m,m) * sol(abs(m))
-!                            mullikenGTO(lb,ib) = mullikenGTO(lb,ib) + umed * rna * rnb * roblk(m,m) * sol(abs(m))
-!                        endif
+                        if (rna * rnb * roblk(m,m) * sol(abs(m)) .gt. cero) then
+                            charge2neg = charge2neg - rna * rnb * roblk(m,m) * sol(abs(m))
+                        else
+                            charge2pos = charge2pos - rna * rnb * roblk(m,m) * sol(abs(m))
+                        endif
+                        charge2 = charge2 - rna * rnb * roblk(m,m) * sol(abs(m))
                     enddo
                 enddo
             enddo
         enddo   ! End of Do ib
     enddo   ! End of Do ia
 
-!    if (myrank .eq. 0 .and. lchargesbyl) then
-!        write(25,"('Mulliken charges computed from the basis set',/)")
-!        qtotalGTO = cero
-!        do ia = 1, ncen
-!            write(25,"('atom # ', i4)") ia
-!            qatomGTO = cero
-!            do l = 0, lmaxbase
-!                if (abs(mullikenGTO(l,ia)) .lt. 1.d-5) cycle
-!                write(25,"('l = ', i2, ' charge = ', f12.5)") l, mullikenGTO(l,ia)
-!                qatomGTO = qatomGTO + mullikenGTO(l,ia)
-!            enddo
-!            write(25,"(/'atom net charge = ', f12.5,/)") zn(ia) - qatomGTO
-!            qtotalGTO = qtotalGTO + qatomGTO
-!        enddo
-!        write(25,"(/'total electron charge = ', e12.5)") -qtotalGTO
-!        deallocate(mullikenGTO)
-!        close(25)
-!    endif
-
     charge = charge1+charge2
+    chargeneg = charge1neg + charge2neg
+    chargepos = charge1pos + charge2pos
     if (lzdo) then
-        write(6,"(/'Valence electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15),/)") -charge, -charge1,-charge2
+        write(6,"(/'Valence electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15))") charge, charge1, charge2
+        write(6,"(/'Negative contributions to charges: total, one center, two-center = ', 3(2x,e22.15))") chargeneg, charge1neg, charge2neg
+        write(6,"(/'Positive contributions to charges: total, one center, two-center = ', 3(2x,e22.15),/)") chargepos, charge1pos, charge2pos
     else
-        write(6,"(/'Electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15),/)") -charge, -charge1,-charge2
+        write(6,"(/'Electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15))") charge, charge1, charge2
+        write(6,"(/'Negative contributions to charges: total, one center, two-center = ', 3(2x,e22.15))") chargeneg, charge1neg, charge2neg
+        write(6,"(/'Positive contributions to charges: total, one center, two-center = ', 3(2x,e22.15),/)") chargepos, charge1pos, charge2pos
     endif
-
     write(6,"('Highest value of l in the expansion of atomic densities = ', i4)") lmaxexp
     deallocate(dl, rl, sol)
     return
@@ -5654,7 +5630,7 @@ endif
         enddo
         return
     endif
-   
+
     allocate(lblock(ncen,ncen), kntblock(ncen,ncen), iblock(numdvec), jblock(numdvec), icntproc(0:nprocs), nblocks(nprocs), &
             ndstblocks(nprocs), stat = ierr)
     if (ierr .ne. 0) then
@@ -5662,7 +5638,7 @@ endif
         abort = 1
         return
     endif
-    
+
     lblock = .false.
     kntblock = 0
     do i = 1, numdvec
@@ -5680,33 +5656,33 @@ endif
         enddo
         kntblock(iblock(i),jblock(i)) = kntblock(iblock(i),jblock(i)) + 1
     enddo
-    
+
 !     do i = 1, numdvec
 !         write(6,"('(',i4,',',i4,')', 3x, '(',i2,',',i2,')')") ivec(i), jvec(i), iblock(i), jblock(i)
 !     enddo
-    
+
     do i = 1, numdvec
         lblock(iblock(i),jblock(i)) = .true.
     enddo
-    
+
     do i = 2, ncen
         do j = 1, i
             lblock(j,i) = lblock(i,j)
             kntblock(j,i) = kntblock(i,j)
         enddo
     enddo
-    
+
 !     write(6,"(/'  BLOCK MATRIX ',/)")
 !     do i = 1, ncen
 !         write(6,"(60(1x,l))") block(i,1:ncen)
 !     enddo
-    
-        
+
+
     k = 0
     k2 = 0
     do i = 1, ncen
         nbs1 = nfcen(i) - nfcen(i-1)
-        do j = 1, ncen  
+        do j = 1, ncen
             nbs2 = nfcen(j) - nfcen(j-1)
             if (lblock(i,j)) then
                 k = k+1
@@ -5738,12 +5714,12 @@ endif
             i2 = i2 + 1
         endif
     enddo
-    
+
     if (longoutput) write(6,"('Centers for processors = ', 10(1x,i8),/)") icntproc
 
     istav(:) = icntproc(0:nprocs-1) + 1
     iendv(:) = icntproc(1:nprocs)
-            
+
     do i = 1, nprocs
         isum = 0
         do j = icntproc(i-1)+1, icntproc(i)
@@ -5753,9 +5729,9 @@ endif
         enddo
         nblocks(i) = isum
     enddo
-         
-    if (longoutput) write(6,"('Number of blocks for processors = ', 10(1x,i16),/)") nblocks   
-                    
+
+    if (longoutput) write(6,"('Number of blocks for processors = ', 10(1x,i16),/)") nblocks
+
     do i = 1, nprocs
         isum = 0
         do j = icntproc(i-1)+1, icntproc(i)
@@ -5767,9 +5743,9 @@ endif
         enddo
         ndstblocks(i) = isum
     enddo
-         
-    if (longoutput) write(6,"('Number of distributions for processors = ', 10(1x,i16),/)") ndstblocks  
-    
+
+    if (longoutput) write(6,"('Number of distributions for processors = ', 10(1x,i16),/)") ndstblocks
+
     deallocate(kntblock, iblock, jblock, icntproc, nblocks, ndstblocks)
 
     return

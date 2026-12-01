@@ -4294,7 +4294,8 @@ if (ierr .ne. 0) call error(1,'Memory error when allocating atomchargesbyl. Stop
     USE GAUSS
     implicit none
     integer(KINT) :: i, i1, i2, ia, ib, ierr, ii, ishift, j, l, la, lb, lrotar, m, nfa, nfb, nga1, nga2, ngb1, ngb2
-    real(KREAL) :: charge, charge1, charge2, cosal, cosbet, cosga, rab, rna, rnab, rnb, sinal, sinbet, singa, xab, xy, yab, zab
+    real(KREAL) :: charge, chargeneg, chargepos, charge1, charge1neg, charge1pos, charge2, charge2neg, charge2pos
+    real(KREAL) :: cosal, cosbet, cosga, rab, rna, rnab, rnb, sinal, sinbet, singa, xab, xy, yab, zab
     real(KREAL) :: roaux(-mxl:mxl,-mxl:mxl)
 
     allocate(sol(0:mxl), stat = ierr)
@@ -4305,7 +4306,11 @@ if (ierr .ne. 0) call error(1,'Memory error when allocating atomchargesbyl. Stop
     if (ierr .ne. 0) call error(1,'Memory error when allocating dl. Stop')
 
     charge1 = cero
+    charge1neg = cero
+    charge1pos = cero
     charge2 = cero
+    charge2neg = cero
+    charge2pos = cero
     do ia = 1, ncen
         nga1 = ngini(ia)
         if (nga1 .le. 0) cycle
@@ -4320,7 +4325,12 @@ if (ierr .ne. 0) call error(1,'Memory error when allocating atomchargesbyl. Stop
                 nfb = nf(i2)
                 call gaussoverlap(i1, i2, cero)
                 do m = -min(la,lb), min(la,lb)
-                    charge1 = charge1 + rna * rnb * dmat(nfa+la+m,nfb+lb+m) * sol(abs(m))
+                    if (rna * rnb * dmat(nfa+la+m,nfb+lb+m) * sol(abs(m)) .gt. cero) then
+                        charge1neg = charge1neg - rna * rnb * dmat(nfa+la+m,nfb+lb+m) * sol(abs(m))
+                    else
+                        charge1pos = charge1pos - rna * rnb * dmat(nfa+la+m,nfb+lb+m) * sol(abs(m))
+                    endif
+                    charge1 = charge1 - rna * rnb * dmat(nfa+la+m,nfb+lb+m) * sol(abs(m))
                 enddo
             enddo
         enddo
@@ -4382,7 +4392,12 @@ if (ierr .ne. 0) call error(1,'Memory error when allocating atomchargesbyl. Stop
                     enddo
                     call gaussoverlap(i1, i2, rab)
                     do m = -min(la,lb), min(la,lb)
-                        charge2 = charge2 + rna * rnb * roblk(m,m) * sol(abs(m))
+                        if (rna * rnb * roblk(m,m) * sol(abs(m)) .gt. cero) then
+                            charge2neg = charge2neg - rna * rnb * roblk(m,m) * sol(abs(m))
+                        else
+                            charge2pos = charge2pos - rna * rnb * roblk(m,m) * sol(abs(m))
+                        endif
+                        charge2 = charge2 - rna * rnb * roblk(m,m) * sol(abs(m))
                     enddo
                 enddo
             enddo
@@ -4390,10 +4405,16 @@ if (ierr .ne. 0) call error(1,'Memory error when allocating atomchargesbyl. Stop
     enddo
 
     charge = charge1+charge2
+    chargeneg = charge1neg + charge2neg
+    chargepos = charge1pos + charge2pos
     if (lzdo) then
-        write(6,"(/'Valence electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15),/)") -charge, -charge1,-charge2
+        write(6,"(/'Valence electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15))") charge, charge1, charge2
+        write(6,"(/'Negative contributions to charges: total, one center, two-center = ', 3(2x,e22.15))") chargeneg, charge1neg, charge2neg
+        write(6,"(/'Positive contributions to charges: total, one center, two-center = ', 3(2x,e22.15),/)") chargepos, charge1pos, charge2pos
     else
-        write(6,"(/'Electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15),/)") -charge, -charge1,-charge2
+        write(6,"(/'Electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15))") charge, charge1, charge2
+        write(6,"(/'Negative contributions to charges: total, one center, two-center = ', 3(2x,e22.15))") chargeneg, charge1neg, charge2neg
+        write(6,"(/'Positive contributions to charges: total, one center, two-center = ', 3(2x,e22.15),/)") chargepos, charge1pos, charge2pos
     endif
     write(6,"('Highest value of l in the expansion of atomic densities = ', i4)") lmaxexp
     deallocate(dl, rl, sol)
