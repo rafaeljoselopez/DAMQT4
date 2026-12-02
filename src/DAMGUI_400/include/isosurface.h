@@ -127,6 +127,7 @@ public:
     void generategridbounds(const float *);
     void setcompatderiv(bool);
     void setcontourvalue(float);
+    void setgridnxyz(int nx, int ny, int nz);
     void setinitialposition(QPoint);
     void setmaxcontourvalue(float);
     void setmincontourvalue(float);

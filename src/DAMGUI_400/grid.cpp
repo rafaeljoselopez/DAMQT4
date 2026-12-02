@@ -232,6 +232,7 @@ void grid::generatesurf(int i)
         sup_corner_max.z()
     };
 
+    surface->setgridnxyz(nx, ny, nz);
     surface->generategridbounds(bounds);
 }
 

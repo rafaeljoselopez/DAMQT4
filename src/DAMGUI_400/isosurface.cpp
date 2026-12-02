@@ -846,6 +846,9 @@ void isosurface::generategridbounds(const float *a){
     const float ymax = a[3];
     const float zmin = a[4];
     const float zmax = a[5];
+
+    griddimensions = {xmin, xmax, ymin, ymax, zmin, zmax};
+
     gridvertices.clear();
     QVector4D color = QVector4D(1.,0.5,0.,1.);
     VertexNormalData v;
@@ -985,6 +988,11 @@ void isosurface::setcompatderiv(bool a){
 
 void isosurface::setfullname(QString a){
     fullname = a;
+}
+
+void isosurface::setgridnxyz(int nx, int ny, int nz)
+{
+    gridnxyz = {nx, ny, nz};
 }
 
 void isosurface::setinitialposition(QPoint a){
