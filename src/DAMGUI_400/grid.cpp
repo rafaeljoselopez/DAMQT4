@@ -161,43 +161,41 @@ void grid::copyMeshToSurface(const CIsoSurface<float>& iso,
 }
 
 
-void grid::generatesurf(int i)
+bool grid::generateMesh(CIsoSurface<float>& iso,
+                        float contourValue,
+                        bool normalGrad)
 {
-    auto* surface = surfaces.at(i);
-
-    CIsoSurface<float> iso;
-
     const float cellSizes[3] = {
         fun->voxel_x() / (fun->x() - 1),
         fun->voxel_y() / (fun->y() - 1),
         fun->voxel_z() / (fun->z() - 1)
     };
 
-    if (compatderiv && surface->getnormalgrad()) {
+    if (compatderiv && normalGrad) {
         iso.GenerateSurfacewithgrad(
             fun->data(),
             dxfun->data(),
             dyfun->data(),
             dzfun->data(),
-            surface->getcontourvalue(),
+            contourValue,
             fun->x() - 1,
             fun->y() - 1,
             fun->z() - 1,
             cellSizes[0],
             cellSizes[1],
             cellSizes[2]
-        );
+            );
     } else {
         iso.GenerateSurface(
             fun->data(),
-            surface->getcontourvalue(),
+            contourValue,
             fun->x() - 1,
             fun->y() - 1,
             fun->z() - 1,
             cellSizes[0],
             cellSizes[1],
             cellSizes[2]
-        );
+            );
     }
 
     if (!iso.IsSurfaceValid()) {
@@ -205,8 +203,8 @@ void grid::generatesurf(int i)
             this,
             tr("generatesurf"),
             tr("Invalid surface")
-        );
-        return;
+            );
+        return false;
     }
 
     if (iso.m_nVertices != iso.m_nNormals) {
@@ -217,9 +215,24 @@ void grid::generatesurf(int i)
                "does not coincide with the number of normals (%2).")
                 .arg(iso.m_nVertices)
                 .arg(iso.m_nNormals)
-        );
-        return;
+            );
+        return false;
     }
+
+    return true;
+}
+
+
+void grid::generatesurf(int i)
+{
+    auto* surface = surfaces.at(i);
+
+    CIsoSurface<float> iso;
+
+    if (!generateMesh(iso,
+                      surface->getcontourvalue(),
+                      surface->getnormalgrad()))
+        return;
 
     copyMeshToSurface(iso, surface);
 

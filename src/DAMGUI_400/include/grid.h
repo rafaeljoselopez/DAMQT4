@@ -85,6 +85,10 @@ private:
     void copyMeshToSurface(const CIsoSurface<float>& iso,
                            isosurface* surface);
 
+    bool generateMesh(CIsoSurface<float>& iso,
+                      float contourValue,
+                      bool normalGrad);
+
     bool compatderiv;
 
     float maxcontourvalue;                // Highest contourvalue available
