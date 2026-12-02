@@ -221,6 +221,7 @@ togglingGroupBox * isosurface::editisosurface(){
 
     if (!BTNstop)
         BTNstop = new QPushButton(QIcon(":/images/stop.png"), tr("Stop"),FRMhighquality);
+    BTNstop->setEnabled(myProcess && myProcess->state() != QProcess::NotRunning);
     connect(BTNstop, SIGNAL(clicked()), this, SLOT(processStop()));
 
     if (!LBLstatus)
@@ -677,15 +678,17 @@ QString isosurface::get_execName(QString processname, QString subdir){
 //    Starts an external process
 void isosurface::processStart()
 {
-//    statusBar()->showMessage(tr("Computing..."));
     BTNexec->setEnabled(false);
+    BTNstop->setEnabled(true);
     LBLstatus->setText(tr("Computing..."));
 }
-
 
 //    Stops the external process currently running
 void isosurface::processStop()
 {
+    if (!myProcess || myProcess->state() == QProcess::NotRunning)
+        return;
+
     #if defined(Q_WS_WIN) || defined(Q_OS_WIN) || QT_VERSION < 0x050000
         myProcess->kill();
     #else
@@ -748,6 +751,7 @@ void isosurface::processError(QProcess::ProcessError error)
         QMessageBox::critical(this,QString("Error %1").arg(error),tr("Error when running program %1").arg(processname));
     }
     BTNexec->setEnabled(true);
+    BTNstop->setEnabled(false);
     LBLstatus->setText(tr("Process failed"));
 }
 
@@ -761,6 +765,7 @@ void isosurface::processOutput(int exitCode, QProcess::ExitStatus exitStatus){
         LBLstatus->setText(tr("Calculation finished"));
     }
     BTNexec->setEnabled(true);
+    BTNstop->setEnabled(false);
 }
 
 
