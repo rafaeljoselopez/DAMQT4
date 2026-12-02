@@ -1062,8 +1062,6 @@ bool surface::readisosurfnew(QString filename){
     win->setLayout(layout);
     win->show();
     VertexNormalData v;
-    fmax = -1.e20;
-    fmin = 1.e20;
     for(int i = 0 ; i < nvertices ; i++){
         if (fdouble){
             for (int i = 0 ; i < 6 ; i++){
@@ -1091,8 +1089,6 @@ bool surface::readisosurfnew(QString filename){
         v.color.setZ(surfacecolor.blueF());
         v.color.setW(opacity);
         allvertices.append(v);
-        fmax = qMax(fmax,vaux[6]);
-        fmin = qMin(fmin,vaux[6]);
     }
     for(int i = 0 ; i < nindices/3 ; i++){  // Reads indices in groups of three corresponding to vertices of a triangle
         for (int i = 0; i < 3 ; i++){
