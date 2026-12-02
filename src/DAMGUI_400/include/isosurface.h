@@ -180,7 +180,7 @@ private:
     bool active;                        // If true, the surface is active for transformations
     bool compatderiv;
     bool editoropen;
-    bool isdensity;
+    bool isdensity = false;
     bool normalgrad;                    // If ture, computes normals from inerpolated gradient
     bool solidsurf;                     // If true, surface display is solid, if false, surface display is wire frame
     bool showgridbound;                 // If true displays grid boundaries

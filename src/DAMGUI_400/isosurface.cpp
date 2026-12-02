@@ -893,8 +893,8 @@ void isosurface::generategridbounds(const float *a){
 QString isosurface::get_basename(){
     QString base = name;
     int i = base.indexOf("-d_surf");
+    isdensity = (i >= 0);
     if (i < 0){
-        isdensity = false;
         i = base.indexOf("-v_surf");
         if (i < 0){
             QMessageBox msgBox;
