@@ -33,15 +33,18 @@
 #include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
+#include <QFileDialog>
 #include <QFontDialog>
 #include <QGroupBox>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSaveFile>
 #include <QVBoxLayout>
 
 #include "isosurface.h"
 #include "CIsoSurface.h"
+#include <limits>
 #include <math.h>
 #include "GlobalInfo.h"
 
@@ -180,6 +183,17 @@ togglingGroupBox * isosurface::editisosurface(){
 
     if (!FRMhighquality)
         FRMhighquality = new QGroupBox(tr("High quality surface"));
+
+    // Save current isosurface
+    if (!BTNsave) {
+        BTNsave = new QPushButton(tr("Save current isosurface"));
+        BTNsave->setToolTip(tr("Saves the current isosurface geometry "
+                               "to a file without recalculating it"));
+
+        connect(BTNsave, &QPushButton::clicked,
+                this, &isosurface::BTNsave_clicked);
+    }
+
     FRMhighquality->setToolTip(tr("Computes the isosurface with analytical gradient and stores it in a file to be loaded with the Add surface option"));
     FRMhighquality->setStyleSheet("QGroupBox::title{padding 2 2000}");
 
@@ -317,6 +331,7 @@ togglingGroupBox * isosurface::editisosurface(){
     layout->addWidget(FRMsurfcolor);
     layout->addWidget(CHKnormalgrad);
     layout->addWidget(CHKshowgrid);
+    layout->addWidget(BTNsave, 0, Qt::AlignHCenter);
     layout->addWidget(FRMhighquality);
     layout->addStretch();
 
@@ -342,6 +357,8 @@ void isosurface::closeeditor(){
     CHKmpi = nullptr;
     delete BTNexec;
     BTNexec = nullptr;
+    delete BTNsave;
+    BTNsave = nullptr;
     delete BTNstop;
     BTNstop = nullptr;
     delete BTNsurfcolor;
@@ -579,6 +596,68 @@ void isosurface::BTNexec_clicked(){
     connect(myProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(processOutput(int, QProcess::ExitStatus)));
     myProcess->start(strprocess);
     return;
+}
+
+void isosurface::BTNsave_clicked()
+{
+    if (allvertices.isEmpty() || allindices.isEmpty()) {
+        QMessageBox::warning(
+            this,
+            tr("Save current isosurface"),
+            tr("There is no isosurface geometry to save.")
+            );
+        return;
+    }
+
+    const QString extension = isdensity
+                                  ? QStringLiteral(".isoden")
+                                  : QStringLiteral(".isopot");
+
+    const QString filter = isdensity
+                               ? tr("Density isosurfaces (*.isoden)")
+                               : tr("Potential isosurfaces (*.isopot)");
+
+    // Include the signed contour value in the suggested filename
+    QString contour = QString::number(
+        contourvalue, 'g', std::numeric_limits<float>::max_digits10
+        );
+
+    if (contourvalue > 0.0f)
+        contour.prepend('+');
+
+    const QString suggestedName =
+        name + "_" + contour + extension;
+
+    const QString path = QFileInfo(fullname).absolutePath();
+
+    QString filename = QFileDialog::getSaveFileName(
+        this,
+        tr("Save current isosurface"),
+        QDir(path).filePath(suggestedName),
+        filter
+        );
+
+    if (filename.isEmpty())
+        return;
+
+    if (!filename.endsWith(extension, Qt::CaseInsensitive)) {
+        QMessageBox::warning(
+            this,
+            tr("Save current isosurface"),
+            tr("The filename must have the %1 extension.")
+                .arg(extension)
+            );
+        return;
+    }
+
+    if (!saveToFile(filename)) {
+        QMessageBox::warning(
+            this,
+            tr("Save current isosurface"),
+            tr("Unable to save the isosurface to file:\n%1")
+                .arg(filename)
+            );
+    }
 }
 
 void isosurface::BTNsurfcolor_clicked(){
@@ -980,6 +1059,104 @@ QVector <GLuint> isosurface::getallindices(){
 
 QVector <VertexNormalData> isosurface::getallvertices(){
     return allvertices;
+}
+
+bool isosurface::saveToFile(const QString &filename) const
+{
+    static_assert(sizeof(float) == 4,
+                  "Isosurface file format requires 32-bit floats");
+
+    // Check grid metadata
+    if (gridnxyz.size() != 3 || griddimensions.size() != 6)
+        return false;
+
+    for (int n : gridnxyz) {
+        if (n < 2)
+            return false;
+    }
+
+    // Check mesh dimensions
+    if (allvertices.isEmpty() || allindices.isEmpty())
+        return false;
+
+    if (allindices.size() % 3 != 0)
+        return false;
+
+    if (allvertices.size() > std::numeric_limits<qint32>::max() ||
+        allindices.size() > std::numeric_limits<qint32>::max())
+        return false;
+
+    // Check triangle indices
+    for (GLuint index : allindices) {
+        if (index >= static_cast<GLuint>(allvertices.size()))
+            return false;
+    }
+
+    QSaveFile file(filename);
+
+    if (!file.open(QIODevice::WriteOnly))
+        return false;
+
+    // Write raw binary data
+    auto writeBlock = [&file](const void *data, qint64 size) {
+        return file.write(
+                   static_cast<const char *>(data), size
+                   ) == size;
+    };
+
+    // File header: single precision and grid dimensions
+    const qint32 header[5] = {
+        3,
+        0,
+        gridnxyz.at(0),
+        gridnxyz.at(1),
+        gridnxyz.at(2)
+    };
+
+    if (!writeBlock(header, sizeof(header)))
+        return false;
+
+    // Grid boundaries
+    if (!writeBlock(griddimensions.constData(),
+                    6 * sizeof(float)))
+        return false;
+
+    // Number of vertices and indices
+    const qint32 meshsize[2] = {
+        static_cast<qint32>(allvertices.size()),
+        static_cast<qint32>(allindices.size())
+    };
+
+    if (!writeBlock(meshsize, sizeof(meshsize)))
+        return false;
+
+    // Vertex coordinates and normals
+    for (const VertexNormalData &vertex : allvertices) {
+
+        const float data[6] = {
+            vertex.position.x(),
+            vertex.position.y(),
+            vertex.position.z(),
+            vertex.normal.x(),
+            vertex.normal.y(),
+            vertex.normal.z()
+        };
+
+        if (!writeBlock(data, sizeof(data)))
+            return false;
+    }
+
+    // Triangle indices: convert to Fortran convention
+    for (GLuint index : allindices) {
+
+        const qint32 fileindex =
+            static_cast<qint32>(index) + 1;
+
+        if (!writeBlock(&fileindex, sizeof(fileindex)))
+            return false;
+    }
+
+    return file.commit();
 }
 
 void isosurface::setcompatderiv(bool a){

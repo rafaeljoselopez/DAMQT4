@@ -97,6 +97,7 @@ public:
     bool getshowgridbound();
     bool gettranslucence();
     bool getsolidsurf();
+    bool saveToFile(const QString &filename) const;
 
     int getscalevalueInt(float, int, int, float, float, bool);
 
@@ -156,6 +157,7 @@ public slots:
 
     void toggleshowsurf();
     void BTNexec_clicked();
+    void BTNsave_clicked();
     void BTNsurfcolor_clicked();
     void CHKmpi_changed(int state);
     void CHKnormalgrad_changed();
@@ -240,6 +242,7 @@ private:
     QProcess *myProcess = nullptr;
 
     QPushButton *BTNexec = nullptr;
+    QPushButton *BTNsave = nullptr;
     QPushButton *BTNstop = nullptr;
 
     QRadioButton *RBTscalelin = nullptr;
