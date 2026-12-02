@@ -79,18 +79,13 @@ public:
     explicit isosurface(QWidget *parent = nullptr);
     ~isosurface() override = default;
 
-    void clearGeometry();
+    void setGeometry(QVector<VertexNormalData> vertices,
+                     QVector<GLuint> indices);
 
-   void reserveVertices(int count);
-   void reserveIndices(int count);
+    void shiftVertexColors(const QVector4D &shift);
 
-   void shiftVertexColors(const QVector4D &shift);
-
-   void addVertex(const VertexNormalData &vertex);
-   void addIndex(GLuint index);
-
-   const QVector<VertexNormalData> &vertices() const;
-   const QVector<GLuint> &indices() const;
+    const QVector<VertexNormalData> &vertices() const;
+    const QVector<GLuint> &indices() const;
 
     bool isvisible();
     bool getnormalgrad();

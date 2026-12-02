@@ -38,6 +38,7 @@
 
 #include <float.h>     // For FLT_MAX and FLT_MIN  (highest and lowest float numbers
 #include <cmath>       // std::abs
+#include <utility>
 
 #include "grid.h"
 
@@ -104,27 +105,23 @@ void grid::deletesurf(int i){
     emit surfacedeleted();
 }
 
-void grid::copyMeshToSurface(const CIsoSurface<float>& iso,
-                             isosurface* surface)
+void grid::copyMesh(const CIsoSurface<float>& iso,
+                    const QColor& color,
+                    float opacity,
+                    QVector<VertexNormalData>& vertices,
+                    QVector<GLuint>& indices)
 {
-    if (!surface)
-        return;
+    vertices.clear();
+    indices.clear();
 
-//    surface->allvertices.clear();
-//    surface->allvertices.reserve(static_cast<int>(iso.m_nVertices));
-
-    surface->clearGeometry();
-    surface->reserveVertices(static_cast<int>(iso.m_nVertices));
-
-    const QColor surfaceColor = surface->getsurfcolor();
-    const float opacity = surface->getopacity();
+    vertices.reserve(static_cast<int>(iso.m_nVertices));
 
     const QVector4D vertexColor(
-        surfaceColor.redF(),
-        surfaceColor.greenF(),
-        surfaceColor.blueF(),
+        color.redF(),
+        color.greenF(),
+        color.blueF(),
         opacity
-    );
+        );
 
     const QVector3D displacement = sup_corner_min;
 
@@ -132,34 +129,49 @@ void grid::copyMeshToSurface(const CIsoSurface<float>& iso,
         VertexNormalData vertex;
 
         vertex.position = QVector3D(
-            iso.m_ppt3dVertices[i][0],
-            iso.m_ppt3dVertices[i][1],
-            iso.m_ppt3dVertices[i][2]
-        ) + displacement;
+                              iso.m_ppt3dVertices[i][0],
+                              iso.m_ppt3dVertices[i][1],
+                              iso.m_ppt3dVertices[i][2]
+                              ) + displacement;
 
         vertex.normal = QVector3D(
             iso.m_pvec3dNormals[i][0],
             iso.m_pvec3dNormals[i][1],
             iso.m_pvec3dNormals[i][2]
-        );
+            );
 
         vertex.color = vertexColor;
 
-//        surface->allvertices.append(vertex);
-
-        surface->addVertex(vertex);
+        vertices.append(vertex);
     }
 
     const unsigned int indexCount = 3 * iso.m_nTriangles;
 
-    surface->reserveIndices(static_cast<int>(indexCount));
+    indices.reserve(static_cast<int>(indexCount));
 
     for (unsigned int i = 0; i < indexCount; ++i)
-//        surface->allindices.append(iso.m_piTriangleIndices[i]);
-
-        surface->addIndex(iso.m_piTriangleIndices[i]);
+        indices.append(iso.m_piTriangleIndices[i]);
 }
 
+
+void grid::copyMeshToSurface(const CIsoSurface<float>& iso,
+                             isosurface* surface)
+{
+    if (!surface)
+        return;
+
+    QVector<VertexNormalData> vertices;
+    QVector<GLuint> indices;
+
+    copyMesh(iso,
+             surface->getsurfcolor(),
+             surface->getopacity(),
+             vertices,
+             indices);
+
+    surface->setGeometry(std::move(vertices),
+                         std::move(indices));
+}
 
 bool grid::generateMesh(CIsoSurface<float>& iso,
                         float contourValue,

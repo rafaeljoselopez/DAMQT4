@@ -47,6 +47,7 @@
 #include <limits>
 #include <math.h>
 #include "GlobalInfo.h"
+#include <utility>
 
 isosurface::isosurface(QWidget *parent)
     : QWidget(parent),
@@ -1218,32 +1219,13 @@ void isosurface::setvisible(bool a){
     visible = a;
 }
 
-
-void isosurface::clearGeometry()
+void isosurface::setGeometry(QVector<VertexNormalData> vertices,
+                             QVector<GLuint> indices)
 {
-    allvertices.clear();
-    allindices.clear();
+    allvertices = std::move(vertices);
+    allindices = std::move(indices);
 }
 
-void isosurface::reserveVertices(int count)
-{
-    allvertices.reserve(count);
-}
-
-void isosurface::reserveIndices(int count)
-{
-    allindices.reserve(count);
-}
-
-void isosurface::addVertex(const VertexNormalData &vertex)
-{
-    allvertices.append(vertex);
-}
-
-void isosurface::addIndex(GLuint index)
-{
-    allindices.append(index);
-}
 
 const QVector<VertexNormalData> &isosurface::vertices() const
 {

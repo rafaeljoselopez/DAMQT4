@@ -81,7 +81,13 @@ public slots:
     void generatesurf(int);
     void toggleshowsurf(int);
 
-private: 
+private:
+    void copyMesh(const CIsoSurface<float>& iso,
+                  const QColor& color,
+                  float opacity,
+                  QVector<VertexNormalData>& vertices,
+                  QVector<GLuint>& indices);
+
     void copyMeshToSurface(const CIsoSurface<float>& iso,
                            isosurface* surface);
 
