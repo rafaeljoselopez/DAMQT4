@@ -436,53 +436,107 @@ void geomProcessor::loadbuffers(QList<molecule*> *m){
                     }
                 }
             }
-//            Loads grid isosurfaces
-            for (int j = 0 ; j < m->at(i)->grids.count() ; j++){
-                QList<isosurface*> sortedIsoSurfaces = m->at(i)->grids.at(j)->surfaces;
-                std::sort(sortedIsoSurfaces.begin(), sortedIsoSurfaces.end(), compareIsoSurfaceByAbsContourValue);
-                for (int k = 0 ; k < sortedIsoSurfaces.count() ; k++){
-                    if (sortedIsoSurfaces.at(k)->isvisible()){
-                        int joffset = allvertices->length();
-                        for (int l = 0 ; l < sortedIsoSurfaces.at(k)->allvertices.length() ; l++){
-                            allvertices->append(sortedIsoSurfaces.at(k)->allvertices.at(l));
-                        }
-                        for (int l = 0 ; l < sortedIsoSurfaces.at(k)->allindices.length() ; l++){
-                            allindices->append(sortedIsoSurfaces.at(k)->allindices.at(l) + joffset);
-                        }
+//           Loads grid isosurfaces
+            for (int j = 0; j < m->at(i)->grids.count(); j++) {
+
+                QList<isosurface*> sortedIsoSurfaces =
+                    m->at(i)->grids.at(j)->surfaces;
+
+                std::sort(sortedIsoSurfaces.begin(),
+                          sortedIsoSurfaces.end(),
+                          compareIsoSurfaceByAbsContourValue);
+
+                for (int k = 0; k < sortedIsoSurfaces.count(); k++) {
+
+                    auto* surface = sortedIsoSurfaces.at(k);
+
+                    if (!surface->isvisible())
+                        continue;
+
+                    // Append a mesh with its own vertex offset
+
+                    auto appendMesh = [&](
+                                          const QVector<VertexNormalData> &vertices,
+                                          const QVector<GLuint> &indices)
+                    {
+                        if (vertices.isEmpty() || indices.isEmpty())
+                            return;
+
+                        const int vertexOffset = allvertices->length();
+
+                        for (const VertexNormalData &vertex : vertices)
+                            allvertices->append(vertex);
+
+                        for (GLuint index : indices)
+                            allindices->append(index + vertexOffset);
+                    };
+
+                    const int firstIndex = allindices->count();
+
+                    // Primary geometry
+
+                    appendMesh(surface->vertices(),
+                               surface->indices());
+
+                    // Opposite-sign geometry
+
+                    if (surface->getBothSigns()) {
+                        appendMesh(surface->oppositeVertices(),
+                                   surface->oppositeIndices());
+                    }
+
+                    // Register both geometries as a single graphical block
+
+                    if (allindices->count() > firstIndex) {
+
                         ioffset = allindices->count();
+
                         allindicesoffset->append(ioffset);
                         alltypeelement->append(1);
                         allsurfindices->append(k);
-                        if (sortedIsoSurfaces.at(k)->getsolidsurf()){
-                            allsolidsurface->append(true);
-                        }
-                        else{
-                            allsolidsurface->append(false);
-                        }
-                        if (sortedIsoSurfaces.at(k)->gettranslucence() && sortedIsoSurfaces.at(k)->getopacity() < 0.99){
-                            alltranslucence->append(true);
-                        }
-                        else{
-                            alltranslucence->append(false);
-                        }
+
+                        allsolidsurface->append(
+                            surface->getsolidsurf()
+                            );
+
+                        alltranslucence->append(
+                            surface->gettranslucence() &&
+                            surface->getopacity() < 0.99
+                            );
+
                         alllineswidth->append(0.);
-                        if (sortedIsoSurfaces.at(k)->getshowgridbound()){
-                            int joffset = allvertices->length();
-                            ioffset = allindices->count();
-                            for (int l = 0 ; l < sortedIsoSurfaces.at(k)->gridvertices.length() ; l++){
-                                allvertices->append(sortedIsoSurfaces.at(k)->gridvertices.at(l));
-                            }
-                            for (int l = 0 ; l < sortedIsoSurfaces.at(k)->gridindices.length() ; l++){
-                                allindices->append(sortedIsoSurfaces.at(k)->gridindices.at(l) + joffset);
-                            }
-                            for (int l = 1; l < sortedIsoSurfaces.at(k)->gridindicesoffset.count() ; l++){
-                                allindicesoffset->append(sortedIsoSurfaces.at(k)->gridindicesoffset.at(l) + ioffset);
-                                alltypeelement->append(2);
-                                allsurfindices->append(k);
-                                allsolidsurface->append(false);
-                                alltranslucence->append(false);
-                                alllineswidth->append(1.);
-                            }
+                    }
+
+                    // Grid boundaries
+
+                    if (surface->getshowgridbound()) {
+
+                        const int vertexOffset = allvertices->length();
+
+                        ioffset = allindices->count();
+
+                        for (const VertexNormalData &vertex :
+                             surface->gridvertices) {
+                            allvertices->append(vertex);
+                        }
+
+                        for (GLuint index : surface->gridindices) {
+                            allindices->append(index + vertexOffset);
+                        }
+
+                        for (int l = 1;
+                             l < surface->gridindicesoffset.count();
+                             l++) {
+
+                            allindicesoffset->append(
+                                surface->gridindicesoffset.at(l) + ioffset
+                                );
+
+                            alltypeelement->append(2);
+                            allsurfindices->append(k);
+                            allsolidsurface->append(false);
+                            alltranslucence->append(false);
+                            alllineswidth->append(1.);
                         }
                     }
                 }
