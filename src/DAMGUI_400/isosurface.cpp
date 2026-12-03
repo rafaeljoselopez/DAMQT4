@@ -47,6 +47,7 @@
 #include "CIsoSurface.h"
 #include <limits>
 #include <math.h>
+#include <cmath>
 #include "GlobalInfo.h"
 #include <utility>
 
@@ -451,19 +452,53 @@ void isosurface::closeeditor(){
 //      i0, i1: range of slider scale
 //      f0, f1: function values at i0 and i1
 //      logs: if true: logatihmic scale, if false: linear scale
-int isosurface::getscalevalueInt(float fx,int i0,int i1,float f0,float f1, bool logs)
+int isosurface::getscalevalueInt(float fx,
+                                 int i0, int i1,
+                                 float f0, float f1,
+                                 bool logs)
 {
-    if (fx > f1) fx = f1;
-    if (fx < f0) fx = f0;
-    int ix;
+    // Handle degenerate intervals
 
-    if (logs==true){
-        float dlt = pow(10.,-logdlt);
-        ix = round(((log(fx-f0+dlt)-log(dlt))/(log(f1-f0+dlt)-log(dlt)))*(i1-i0) + i0);
-    }else{
-        ix = (int)(((fx-f0)*(i1-i0)/(f1-f0))+i0);
+    if (i1 <= i0 || f1 <= f0)
+        return i0;
+
+    // Ensure exact correspondence at the endpoints
+
+    if (fx <= f0)
+        return i0;
+
+    if (fx >= f1)
+        return i1;
+
+    if (!std::isfinite(fx))
+        return i0;
+
+    // Use double precision for intermediate calculations
+
+    const double span = double(f1) - double(f0);
+    const double offset = double(fx) - double(f0);
+
+    double fraction;
+
+    if (logs) {
+
+        const double dlt = std::pow(10.0, -logdlt);
+
+        fraction = std::log1p(offset / dlt)
+                   / std::log1p(span / dlt);
+
+    } else {
+
+        fraction = offset / span;
     }
-    return ix;
+
+    const double position = i0 + fraction * (i1 - i0);
+
+    const int ix = logs
+                       ? static_cast<int>(std::round(position))
+                       : static_cast<int>(position);
+
+    return qBound(i0, ix, i1);
 }
 
 // Function getscalevalueFloat
@@ -471,19 +506,48 @@ int isosurface::getscalevalueInt(float fx,int i0,int i1,float f0,float f1, bool 
 //      i0, i1: range of slider scale
 //      f0, f1: function values at i0 and i1
 //      logs: if true: logatihmic scale, if false: linear scale
-float isosurface::getscalevalueFloat(int ix,int i0,int i1,float f0,float f1, bool logs)
+float isosurface::getscalevalueFloat(int ix,
+                                     int i0, int i1,
+                                     float f0, float f1,
+                                     bool logs)
 {
-    if (ix > i1) ix = i1;
-    if (ix < i0) ix = i0;
-    float fx;
+    // Handle degenerate intervals
 
-    if (logs==true){
-        float dlt = pow(10.,-logdlt);
-        fx = exp((log(f1-f0+dlt)-log(dlt))*(ix-i0)/(i1-i0)+log(dlt)) + f0 - dlt;
-    }else{
-        fx = (f1-f0) * (ix-i0) / (i1-i0) + f0;
+    if (i1 <= i0 || f1 <= f0)
+        return f0;
+
+    // Ensure exact correspondence at the endpoints
+
+    if (ix <= i0)
+        return f0;
+
+    if (ix >= i1)
+        return f1;
+
+    // Use double precision for intermediate calculations
+
+    const double span = double(f1) - double(f0);
+
+    const double fraction =
+        double(ix - i0) / double(i1 - i0);
+
+    double fx;
+
+    if (logs) {
+
+        const double dlt = std::pow(10.0, -logdlt);
+
+        fx = double(f0)
+             + dlt * std::expm1(
+                   fraction * std::log1p(span / dlt)
+                   );
+
+    } else {
+
+        fx = double(f0) + fraction * span;
     }
-    return fx;
+
+    return qBound(f0, static_cast<float>(fx), f1);
 }
 
 void isosurface::toggleshowsurf(){
