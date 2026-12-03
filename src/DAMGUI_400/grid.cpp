@@ -234,19 +234,94 @@ bool grid::generateMesh(CIsoSurface<float>& iso,
     return true;
 }
 
-
 void grid::generatesurf(int i)
 {
     auto* surface = surfaces.at(i);
 
-    CIsoSurface<float> iso;
+    const float contourValue = surface->getcontourvalue();
+    const bool normalGrad = surface->getnormalgrad();
 
-    if (!generateMesh(iso,
-                      surface->getcontourvalue(),
-                      surface->getnormalgrad()))
-        return;
+    if (!surface->getBothSigns()) {
 
-    copyMeshToSurface(iso, surface);
+        // Single-sign isosurface
+
+        CIsoSurface<float> iso;
+
+        if (!generateMesh(iso, contourValue, normalGrad))
+            return;
+
+        copyMeshToSurface(iso, surface);
+
+        surface->clearOppositeGeometry();
+
+    } else {
+
+        // Both-sign isosurfaces
+
+        const float absContour = std::abs(contourValue);
+
+        if (!std::isfinite(absContour))
+            return;
+
+        QVector<VertexNormalData> positiveVertices;
+        QVector<GLuint> positiveIndices;
+
+        QVector<VertexNormalData> negativeVertices;
+        QVector<GLuint> negativeIndices;
+
+        // Generate positive isosurface if within the grid range
+
+        if (absContour >= mincontourvalue &&
+            absContour <= maxcontourvalue) {
+
+            CIsoSurface<float> iso;
+
+            if (!generateMesh(iso, absContour, normalGrad))
+                return;
+
+            if (iso.m_nVertices > 0 && iso.m_nTriangles > 0) {
+
+                copyMesh(iso,
+                         surface->getsurfcolor(),
+                         surface->getopacity(),
+                         positiveVertices,
+                         positiveIndices);
+            }
+        }
+
+        // Generate negative isosurface if within the grid range
+
+        if (absContour > 0.0f &&
+            -absContour >= mincontourvalue &&
+            -absContour <= maxcontourvalue) {
+
+            CIsoSurface<float> iso;
+
+            if (!generateMesh(iso, -absContour, normalGrad))
+                return;
+
+            if (iso.m_nVertices > 0 && iso.m_nTriangles > 0) {
+
+                copyMesh(iso,
+                         surface->getOppositeColor(),
+                         surface->getopacity(),
+                         negativeVertices,
+                         negativeIndices);
+            }
+        }
+
+        // Store the new geometries, including empty ones
+
+        surface->setGeometry(
+            std::move(positiveVertices),
+            std::move(positiveIndices)
+            );
+
+        surface->setOppositeGeometry(
+            std::move(negativeVertices),
+            std::move(negativeIndices)
+            );
+    }
 
     const float bounds[6] = {
         sup_corner_min.x(),
