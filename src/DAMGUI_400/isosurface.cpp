@@ -40,6 +40,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSaveFile>
+#include <QSignalBlocker>
 #include <QVBoxLayout>
 
 #include "isosurface.h"
@@ -117,6 +118,20 @@ togglingGroupBox * isosurface::editisosurface(){
 
     connect(SLDcontourvalue, SIGNAL(sliderReleased()),
             this, SLOT(SLDcontourvalue_released()));
+
+    if (!CHKbothsigns) {
+        CHKbothsigns = new QCheckBox(tr("Both signs (+/-)"));
+
+        CHKbothsigns->setToolTip(
+            tr("Displays positive and negative isosurfaces "
+               "with the same absolute contour value")
+            );
+
+        CHKbothsigns->setChecked(bothsigns);
+
+        connect(CHKbothsigns, &QCheckBox::toggled,
+                this, &isosurface::CHKbothsigns_changed);
+    }
 
     if (!LBLsensitive)
         LBLsensitive = new QLabel(tr("Sensitiveness")+":");
@@ -279,6 +294,7 @@ togglingGroupBox * isosurface::editisosurface(){
     layout4->addStretch();
     layout4->addLayout(layout1);
     layout4->addWidget(SLDcontourvalue);
+    layout4->addWidget(CHKbothsigns, 0, Qt::AlignHCenter);
     layout4->addLayout(layout2);
     layout4->addLayout(layout3);
     layout4->addStretch();
@@ -376,6 +392,8 @@ void isosurface::closeeditor(){
     BTNstop = nullptr;
     delete BTNsurfcolor;
     BTNsurfcolor = nullptr;
+    delete CHKbothsigns;
+    CHKbothsigns = nullptr;
     delete CHKnormalgrad;
     CHKnormalgrad = nullptr;
     delete CHKshowgrid;
@@ -475,6 +493,18 @@ void isosurface::toggleshowsurf(){
 }
 
 void isosurface::BTNexec_clicked(){
+
+    if (bothsigns) {
+        QMessageBox::information(
+            this,
+            tr("High quality isosurface"),
+            tr("High quality generation in both-sign mode "
+               "is not yet supported. "
+               "Please switch to single-sign mode.")
+            );
+        return;
+    }
+
     QString path = QFileInfo(fullname).path();
     QString suffix = QFileInfo(name).suffix();
 
@@ -613,6 +643,16 @@ void isosurface::BTNexec_clicked(){
 
 void isosurface::BTNsave_clicked()
 {
+    if (bothsigns) {
+        QMessageBox::information(
+            this,
+            tr("Save current isosurface"),
+            tr("Saving both-sign isosurfaces is not yet supported. "
+               "Please switch to single-sign mode.")
+            );
+        return;
+    }
+
     if (allvertices.isEmpty() || allindices.isEmpty()) {
         QMessageBox::warning(
             this,
@@ -692,6 +732,44 @@ void isosurface::BTNsurfcolor_clicked(){
     }
     emit generatesurface();
     emit updatelabelcolor(lblstring);
+    emit updatedisplay();
+}
+
+void isosurface::CHKbothsigns_changed(bool checked)
+{
+    if (bothsigns == checked)
+        return;
+
+    if (checked) {
+
+        // Preserve the sign selected in single-sign mode
+
+        singleSignNegative = contourvalue < 0.0f;
+
+        contourvalue = qAbs(contourvalue);
+
+    } else {
+
+        // Restore the sign selected before enabling both signs
+
+        contourvalue = singleSignNegative
+                           ? -qAbs(contourvalue)
+                           :  qAbs(contourvalue);
+    }
+
+    setBothSigns(checked);
+
+    // Ensure that the contour value belongs to the new range
+
+    contourvalue = qBound(
+        contourRangeMin(),
+        contourvalue,
+        contourRangeMax()
+        );
+
+    updateContourControls();
+
+    emit generatesurface();
     emit updatedisplay();
 }
 
@@ -958,6 +1036,34 @@ void isosurface::TXTcontourvalue_changed()
 
     emit generatesurface();
     emit updatedisplay();
+}
+
+void isosurface::updateContourControls()
+{
+    const QSignalBlocker sliderBlocker(SLDcontourvalue);
+    const QSignalBlocker textBlocker(TXTcontourvalue);
+
+    myDoubleValidator->setRange(
+        contourRangeMin(),
+        contourRangeMax(),
+        6
+        );
+
+    const int ix = getscalevalueInt(
+        contourvalue,
+        SLDcontourvalue->minimum(),
+        SLDcontourvalue->maximum(),
+        contourRangeMin(),
+        contourRangeMax(),
+        RBTscalelog->isChecked()
+        );
+
+    SLDcontourvalue->setSliderPosition(ix);
+
+    TXTcontourvalue->setText(
+        QString::number(contourvalue, 'g',
+                        std::numeric_limits<float>::max_digits10)
+        );
 }
 
 //  ------------------------------------------------------------------------------------------------------------------

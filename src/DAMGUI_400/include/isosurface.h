@@ -168,6 +168,7 @@ public slots:
     void BTNexec_clicked();
     void BTNsave_clicked();
     void BTNsurfcolor_clicked();
+    void CHKbothsigns_changed(bool checked);
     void CHKmpi_changed(int state);
     void CHKnormalgrad_changed();
     void CHKshowgrid_changed();
@@ -197,11 +198,14 @@ private:
     bool normalgrad;                    // If ture, computes normals from inerpolated gradient
     bool solidsurf;                     // If true, surface display is solid, if false, surface display is wire frame
     bool showgridbound;                 // If true displays grid boundaries
+    bool singleSignNegative = false;
     bool translucence;                  // If true, translucence correction is applied
     bool visible;                       // If true the surface is displayed
 
     int logdlt = 3;
     int nprocessors = 1;
+
+    void updateContourControls();
 
     QVector <GLuint> allindices;                // Indices of vertices in surface
     QVector <VertexNormalData> allvertices;     // Vertices of triangles in surface (position, normal, color)
@@ -228,6 +232,7 @@ private:
 
     LineEdit *TXTcontourvalue = nullptr;
 
+    QCheckBox *CHKbothsigns = nullptr;
     QCheckBox *CHKmpi = nullptr;
     QCheckBox *CHKnormalgrad = nullptr;
     QCheckBox *CHKshowgrid = nullptr;
