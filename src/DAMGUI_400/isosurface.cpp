@@ -74,7 +74,8 @@ togglingGroupBox * isosurface::editisosurface(){
     if (!myDoubleValidator)
         myDoubleValidator = new QDoubleValidator();
     myDoubleValidator->setLocale(QLocale::English);
-    myDoubleValidator->setRange(mincontourvalue,maxcontourvalue,6);
+    myDoubleValidator->setRange(contourRangeMin(),
+                                contourRangeMax(), 6);
 
     if (!LBLcontourvalue)
         LBLcontourvalue = new QLabel(tr("Value")+":");
@@ -99,11 +100,23 @@ togglingGroupBox * isosurface::editisosurface(){
 
     if (!SLDcontourvalue)
         SLDcontourvalue = new QSlider(Qt::Horizontal);
-    SLDcontourvalue->setRange(0,1000);
-    SLDcontourvalue->setSliderPosition(getscalevalueInt(contourvalue,SLDcontourvalue->minimum(),SLDcontourvalue->maximum(),
-                                    mincontourvalue,maxcontourvalue, RBTscalelog->isChecked()));
-    connect(SLDcontourvalue, SIGNAL(valueChanged(int)), this, SLOT(SLDcontourvalue_changed(int)));
-    connect(SLDcontourvalue, SIGNAL(sliderReleased()), this, SLOT(SLDcontourvalue_released()));
+
+    SLDcontourvalue->setRange(0, 1000);
+
+    SLDcontourvalue->setSliderPosition(
+        getscalevalueInt(contourvalue,
+                         SLDcontourvalue->minimum(),
+                         SLDcontourvalue->maximum(),
+                         contourRangeMin(),
+                         contourRangeMax(),
+                         RBTscalelog->isChecked())
+        );
+
+    connect(SLDcontourvalue, SIGNAL(valueChanged(int)),
+            this, SLOT(SLDcontourvalue_changed(int)));
+
+    connect(SLDcontourvalue, SIGNAL(sliderReleased()),
+            this, SLOT(SLDcontourvalue_released()));
 
     if (!LBLsensitive)
         LBLsensitive = new QLabel(tr("Sensitiveness")+":");
@@ -847,11 +860,19 @@ void isosurface::processOutput(int exitCode, QProcess::ExitStatus exitStatus){
     BTNstop->setEnabled(false);
 }
 
+void isosurface::RBTscale_changed()
+{
+    int ix = getscalevalueInt(
+        TXTcontourvalue->text().toFloat(),
+        SLDcontourvalue->minimum(),
+        SLDcontourvalue->maximum(),
+        contourRangeMin(),
+        contourRangeMax(),
+        RBTscalelog->isChecked()
+        );
 
-void isosurface::RBTscale_changed(){
-    int ix = getscalevalueInt(TXTcontourvalue->text().toFloat(), SLDcontourvalue->minimum(), SLDcontourvalue->maximum(),
-                                  mincontourvalue, maxcontourvalue, RBTscalelog->isChecked());
     SLDcontourvalue->setSliderPosition(ix);
+
     LBLsensitive->setVisible(RBTscalelog->isChecked());
     SPBsensitive->setVisible(RBTscalelog->isChecked());
 }
@@ -863,18 +884,36 @@ void isosurface::RBTsurftype_changed(){
         solidsurf = false;
     emit updatedisplay();
 }
+void isosurface::SLDcontourvalue_changed(int ix)
+{
+    float contour = getscalevalueFloat(
+        ix,
+        SLDcontourvalue->minimum(),
+        SLDcontourvalue->maximum(),
+        contourRangeMin(),
+        contourRangeMax(),
+        RBTscalelog->isChecked()
+        );
 
-void isosurface::SLDcontourvalue_changed(int ix){
-    float contour = getscalevalueFloat(ix,SLDcontourvalue->minimum(), SLDcontourvalue->maximum(),
-                                  mincontourvalue, maxcontourvalue, RBTscalelog->isChecked());
     TXTcontourvalue->setText(QString::number(contour));
 }
 
-void isosurface::SLDcontourvalue_released(){
+
+void isosurface::SLDcontourvalue_released()
+{
     int ix = SLDcontourvalue->sliderPosition();
-    contourvalue = getscalevalueFloat(ix,SLDcontourvalue->minimum(), SLDcontourvalue->maximum(),
-                                  mincontourvalue, maxcontourvalue, RBTscalelog->isChecked());
+
+    contourvalue = getscalevalueFloat(
+        ix,
+        SLDcontourvalue->minimum(),
+        SLDcontourvalue->maximum(),
+        contourRangeMin(),
+        contourRangeMax(),
+        RBTscalelog->isChecked()
+        );
+
     TXTcontourvalue->setText(QString::number(contourvalue));
+
     emit generatesurface();
     emit updatedisplay();
 }
@@ -900,13 +939,23 @@ void isosurface::SPBsensitive_changed(int){
     TXTcontourvalue_changed();
 }
 
-void isosurface::TXTcontourvalue_changed(){
+void isosurface::TXTcontourvalue_changed()
+{
     contourvalue = TXTcontourvalue->text().toFloat();
-    int ix = getscalevalueInt(TXTcontourvalue->text().toFloat(), SLDcontourvalue->minimum(), SLDcontourvalue->maximum(),
-                              mincontourvalue, maxcontourvalue, RBTscalelog->isChecked());   
+
+    int ix = getscalevalueInt(
+        contourvalue,
+        SLDcontourvalue->minimum(),
+        SLDcontourvalue->maximum(),
+        contourRangeMin(),
+        contourRangeMax(),
+        RBTscalelog->isChecked()
+        );
+
     SLDcontourvalue->setTracking(false);
     SLDcontourvalue->setSliderPosition(ix);
     SLDcontourvalue->setTracking(true);
+
     emit generatesurface();
     emit updatedisplay();
 }
@@ -1157,6 +1206,19 @@ bool isosurface::saveToFile(const QString &filename) const
     }
 
     return file.commit();
+}
+
+float isosurface::contourRangeMin() const
+{
+    return bothsigns ? 0.0f : mincontourvalue;
+}
+
+
+float isosurface::contourRangeMax() const
+{
+    return bothsigns
+               ? qMax(qAbs(mincontourvalue), qAbs(maxcontourvalue))
+               : maxcontourvalue;
 }
 
 void isosurface::setcompatderiv(bool a){

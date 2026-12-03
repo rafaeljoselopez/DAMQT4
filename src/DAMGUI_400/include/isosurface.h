@@ -212,6 +212,8 @@ private:
     QVector<int> gridnxyz;              // Original grid number of points (nx, ny, nz)
 
 
+    float contourRangeMin() const;
+    float contourRangeMax() const;
     float contourvalue = 0.0f;                   // Function value for isosurface
     float maxcontourvalue = 1.0f;                // Highest contourvalue available
     float mincontourvalue = -1.0f;               // Lowest contourvalue available
