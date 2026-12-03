@@ -52,10 +52,9 @@
 isosurface::isosurface(QWidget *parent)
     : QWidget(parent),
       surfcolor(245, 0, 0),
+      oppositecolor(0, 0, 245),
       initialposition(200, 300)
-
 {
-
     settranslucence(false);
     setvisible(true);
 }
@@ -1227,19 +1226,76 @@ void isosurface::setGeometry(QVector<VertexNormalData> vertices,
 }
 
 
+void isosurface::setOppositeGeometry(
+    QVector<VertexNormalData> vertices,
+    QVector<GLuint> indices)
+{
+    oppositevertices = std::move(vertices);
+    oppositeindices = std::move(indices);
+}
+
+
+void isosurface::clearOppositeGeometry()
+{
+    oppositevertices.clear();
+    oppositeindices.clear();
+}
+
+
 const QVector<VertexNormalData> &isosurface::vertices() const
 {
     return allvertices;
 }
+
 
 const QVector<GLuint> &isosurface::indices() const
 {
     return allindices;
 }
 
+
+const QVector<VertexNormalData> &isosurface::oppositeVertices() const
+{
+    return oppositevertices;
+}
+
+
+const QVector<GLuint> &isosurface::oppositeIndices() const
+{
+    return oppositeindices;
+}
+
+
+bool isosurface::getBothSigns() const
+{
+    return bothsigns;
+}
+
+
+void isosurface::setBothSigns(bool enabled)
+{
+    bothsigns = enabled;
+}
+
+
+QColor isosurface::getOppositeColor() const
+{
+    return oppositecolor;
+}
+
+
+void isosurface::setOppositeColor(const QColor &color)
+{
+    oppositecolor = color;
+}
+
+
 void isosurface::shiftVertexColors(const QVector4D &shift)
 {
     for (VertexNormalData &vertex : allvertices)
+        vertex.color += shift;
+
+    for (VertexNormalData &vertex : oppositevertices)
         vertex.color += shift;
 }
 

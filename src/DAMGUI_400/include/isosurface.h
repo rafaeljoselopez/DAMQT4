@@ -82,10 +82,24 @@ public:
     void setGeometry(QVector<VertexNormalData> vertices,
                      QVector<GLuint> indices);
 
+    void setOppositeGeometry(QVector<VertexNormalData> vertices,
+                             QVector<GLuint> indices);
+
+    void clearOppositeGeometry();
+
     void shiftVertexColors(const QVector4D &shift);
 
     const QVector<VertexNormalData> &vertices() const;
     const QVector<GLuint> &indices() const;
+
+    const QVector<VertexNormalData> &oppositeVertices() const;
+    const QVector<GLuint> &oppositeIndices() const;
+
+    bool getBothSigns() const;
+    void setBothSigns(bool enabled);
+
+    QColor getOppositeColor() const;
+    void setOppositeColor(const QColor &color);
 
     bool isvisible();
     bool getnormalgrad();
@@ -176,6 +190,7 @@ public slots:
 
 private:
     bool active;                        // If true, the surface is active for transformations
+    bool bothsigns = false;             // If true, displays isosurfaces of both signs
     bool compatderiv;
     bool editoropen;
     bool isdensity = false;
@@ -188,8 +203,10 @@ private:
     int logdlt = 3;
     int nprocessors = 1;
 
-    QVector <GLuint> allindices;             // Indices of vertices in surface
-    QVector <VertexNormalData> allvertices;  // Vertices of triangles in surface (position, normal, color)
+    QVector <GLuint> allindices;                // Indices of vertices in surface
+    QVector <VertexNormalData> allvertices;     // Vertices of triangles in surface (position, normal, color)
+    QVector<GLuint> oppositeindices;            // Indices of opposite-sign surface
+    QVector<VertexNormalData> oppositevertices; // Vertices of opposite-sign surface
 
     QVector<float> griddimensions;      // Original grid dimensions: xmin, xmax, ymin, ymax, zmin, zmax
     QVector<int> gridnxyz;              // Original grid number of points (nx, ny, nz)
@@ -201,6 +218,7 @@ private:
     float opacity = 1.0f;                        // Opacity: 1 (opaque) 0 (transparent)
 
     QColor surfcolor;
+    QColor oppositecolor;
 
     QPoint initialposition;
 
