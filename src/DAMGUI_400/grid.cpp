@@ -81,17 +81,56 @@ QString grid::getname(){
     return name;
 }
 
-void grid::addisosurf(){
-    surfaces.append(new isosurface());
-    surfaces.last()->set_ProjectFolder(ProjectFolder);
-    surfaces.last()->set_ProjectName(ProjectName);
-    surfaces.last()->setname(name.remove(".plt")+QString(tr("_surf_%1")).arg(nameindex));
-    surfaces.last()->setfullname(fullname+QString(tr("_surf_%1")).arg(nameindex++));
-    surfaces.last()->setmaxcontourvalue(maxcontourvalue);
-    surfaces.last()->setmincontourvalue(mincontourvalue);
-    surfaces.last()->setinitialposition(QPoint(getinitialposition())+QPoint(20,100)*(surfaces.count()-1)+QPoint(0,10));
-    surfaces.last()->setsurfcolor(this->surfcolors.at((nameindex-1)%surfcolors.count()));
-    surfaces.last()->setcompatderiv(compatderiv);
+void grid::addisosurf()
+{
+    auto* surface = new isosurface();
+
+    surfaces.append(surface);
+
+    surface->set_ProjectFolder(ProjectFolder);
+    surface->set_ProjectName(ProjectName);
+
+    surface->setname(
+        name.remove(".plt")
+        + QString(tr("_surf_%1")).arg(nameindex)
+        );
+
+    surface->setfullname(
+        fullname
+        + QString(tr("_surf_%1")).arg(nameindex++)
+        );
+
+    surface->setmaxcontourvalue(maxcontourvalue);
+    surface->setmincontourvalue(mincontourvalue);
+
+    surface->setinitialposition(
+        QPoint(getinitialposition())
+        + QPoint(20, 100) * (surfaces.count() - 1)
+        + QPoint(0, 10)
+        );
+
+    surface->setsurfcolor(
+        surfcolors.at((nameindex - 1) % surfcolors.count())
+        );
+
+    surface->setcompatderiv(compatderiv);
+
+    // Connect geometry generation independently of the editor
+
+    connect(surface, &isosurface::generatesurface,
+            this, [this, surface]() {
+
+                const int index = surfaces.indexOf(surface);
+
+                if (index >= 0)
+                    generatesurf(index);
+            });
+
+    // Forward display update requests
+
+    connect(surface, &isosurface::updatedisplay,
+            this, &grid::updatedisplay);
+
     emit surfaceadded();
 }
 

@@ -71,9 +71,10 @@ public:
     void set_ProjectFolder(QString);
 
 signals:
-    void surfaceadded();
     void deletesurface();
+    void surfaceadded();
     void surfacedeleted();
+    void updatedisplay();
 
 public slots:
     bool generatesurf(int);

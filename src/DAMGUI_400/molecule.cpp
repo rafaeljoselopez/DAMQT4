@@ -2558,12 +2558,6 @@ void molecule::create_grids_widgets_and_layouts()
                 connect(BTNshowisosurf,&QPushButton::clicked,
                         BTNshowisosurf,&showhidePushButton::toggletext);
 
-                connect(isosurface,&isosurface::generatesurface,
-                        grid,[grid, j]() { grid->generatesurf(j); });
-
-                connect(isosurface,&isosurface::updatedisplay,
-                        this,&molecule::emitupdatedisplay);
-
                 connect(isosurface,&isosurface::updatelabelcolor,
                         BTNeditisosurf,&QWidget::setStyleSheet);
 
@@ -2648,28 +2642,35 @@ void molecule::addforces(){
 
 //  Function addgrid: attaches a grid to the molecule for isosurfaces plotting
 //
-void molecule::addgrid(){
+void molecule::addgrid()
+{
     closeisosurfeditors();
+
     grids.append(new grid());
-    if (!loadgrid()){
+
+    if (!loadgrid()) {
         grids.removeLast();
         LBLloadinggrid->setVisible(false);
-    }
-    else{
+    } else {
         LBLloadinggrid->setVisible(false);
-        grids.last()->set_ProjectFolder(ProjectFolder);
-        grids.last()->set_ProjectName(ProjectName);
+
+        auto* newGrid = grids.last();
+
+        newGrid->set_ProjectFolder(ProjectFolder);
+        newGrid->set_ProjectName(ProjectName);
+
+        connect(newGrid, &grid::updatedisplay,
+                this, &molecule::emitupdatedisplay);
+
+        connect(newGrid, &grid::surfaceadded,
+                this, &molecule::updateeditMoleculeDialog);
+
+        connect(newGrid, &grid::surfacedeleted,
+                this, &molecule::updateeditMoleculeDialog);
+
         if (QDLeditMolecule)
             updateeditMoleculeDialog();
-
-        connect(grids.last(), &grid::surfaceadded,
-                this, &molecule::updateeditMoleculeDialog);
-
-        connect(grids.last(), &grid::surfacedeleted,
-                this, &molecule::updateeditMoleculeDialog);
-
     }
-
 }
 //  End of function addgrid
 
@@ -3719,6 +3720,7 @@ void molecule::resizeQDLeditMolecule(){
 bool molecule::retrievegrid(const QString &filename)
 {
     grid *newGrid = new grid();
+
     grids.append(newGrid);
 
     newGrid->set_ProjectFolder(ProjectFolder);
@@ -3728,10 +3730,9 @@ bool molecule::retrievegrid(const QString &filename)
         newGrid->setinitialposition(
             QPoint(QDLeditMolecule->x() + QDLeditMolecule->width(),
                    QDLeditMolecule->y())
-        );
-    }
-    else {
-        newGrid->setinitialposition(QPoint(400,10));
+            );
+    } else {
+        newGrid->setinitialposition(QPoint(400, 10));
     }
 
     if (!newGrid->readpltnew(filename)) {
@@ -3742,14 +3743,17 @@ bool molecule::retrievegrid(const QString &filename)
     newGrid->setfullname(QFileInfo(filename).absoluteFilePath());
     newGrid->setname(QFileInfo(filename).fileName());
 
+    connect(newGrid, &grid::updatedisplay,
+            this, &molecule::emitupdatedisplay);
+
+    connect(newGrid, &grid::surfaceadded,
+            this, &molecule::updateeditMoleculeDialog);
+
+    connect(newGrid, &grid::surfacedeleted,
+            this, &molecule::updateeditMoleculeDialog);
+
     if (QDLeditMolecule)
         updateeditMoleculeDialog();
-
-    connect(newGrid,&grid::surfaceadded,
-            this,&molecule::updateeditMoleculeDialog);
-
-    connect(newGrid,&grid::surfacedeleted,
-            this,&molecule::updateeditMoleculeDialog);
 
     return true;
 }
