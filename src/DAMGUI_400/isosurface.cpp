@@ -107,6 +107,9 @@ togglingGroupBox * isosurface::editisosurface(){
 
     SLDcontourvalue->setRange(0, 1000);
 
+    connect(SLDcontourvalue, &QSlider::sliderPressed,
+            this, &isosurface::SLDcontourvalue_pressed);
+
     connect(SLDcontourvalue, &QSlider::valueChanged,
             this, &isosurface::SLDcontourvalue_changed);
 
@@ -871,6 +874,17 @@ void isosurface::CHKtranslucence_changed(){
     emit updatedisplay();
 }
 
+void isosurface::commitContourValue(float contour)
+{
+    if (contourvalue == contour)
+        return;
+
+    contourvalue = contour;
+
+    emit generatesurface();
+    emit updatedisplay();
+}
+
 void isosurface::emitupdateRightMenu(){
     emit updateRightMenu();
 }
@@ -1020,6 +1034,7 @@ void isosurface::RBTsurftype_changed(){
         solidsurf = false;
     emit updatedisplay();
 }
+
 void isosurface::SLDcontourvalue_changed(int ix)
 {
     const float contour = getscalevalueFloat(
@@ -1035,13 +1050,37 @@ void isosurface::SLDcontourvalue_changed(int ix)
         QString::number(contour, 'g',
                         std::numeric_limits<float>::max_digits10)
         );
+
+    // During dragging, only preview the contour value
+
+    if (SLDcontourvalue->isSliderDown())
+        return;
+
+    // Commit changes made without dragging
+
+    commitContourValue(contour);
 }
 
+void isosurface::SLDcontourvalue_pressed()
+{
+    contourSliderStartPosition =
+        SLDcontourvalue->sliderPosition();
+}
 
 void isosurface::SLDcontourvalue_released()
 {
+    const int ix = SLDcontourvalue->sliderPosition();
+
+    // Preserve the original contour if the slider has not moved
+
+    if (ix == contourSliderStartPosition) {
+
+        updateContourControls();
+        return;
+    }
+
     const float contour = getscalevalueFloat(
-        SLDcontourvalue->sliderPosition(),
+        ix,
         SLDcontourvalue->minimum(),
         SLDcontourvalue->maximum(),
         contourRangeMin(),
@@ -1054,13 +1093,7 @@ void isosurface::SLDcontourvalue_released()
                         std::numeric_limits<float>::max_digits10)
         );
 
-    if (contourvalue == contour)
-        return;
-
-    contourvalue = contour;
-
-    emit generatesurface();
-    emit updatedisplay();
+    commitContourValue(contour);
 }
 
 void isosurface::SLDopacity_changed(int ix){
@@ -1086,7 +1119,6 @@ void isosurface::SPBsensitive_changed(int value)
     updateContourControls();
 }
 
-
 void isosurface::TXTcontourvalue_changed()
 {
     bool ok = false;
@@ -1103,17 +1135,9 @@ void isosurface::TXTcontourvalue_changed()
         return;
     }
 
-    const bool changed = (contourvalue != contour);
-
-    contourvalue = contour;
+    commitContourValue(contour);
 
     updateContourControls();
-
-    if (!changed)
-        return;
-
-    emit generatesurface();
-    emit updatedisplay();
 }
 
 void isosurface::updateContourControls()

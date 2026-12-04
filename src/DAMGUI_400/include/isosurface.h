@@ -182,6 +182,7 @@ public slots:
     void RBTscale_changed();
     void RBTsurftype_changed();
     void SLDcontourvalue_changed(int);
+    void SLDcontourvalue_pressed();
     void SLDcontourvalue_released();
     void SLDopacity_changed(int);
     void SLDopacity_released();
@@ -202,9 +203,11 @@ private:
     bool translucence;                  // If true, translucence correction is applied
     bool visible;                       // If true the surface is displayed
 
+    int contourSliderStartPosition = 0;
     int logdlt = 3;
     int nprocessors = 1;
 
+    void commitContourValue(float contour);
     void updateContourControls();
 
     QVector <GLuint> allindices;                // Indices of vertices in surface
