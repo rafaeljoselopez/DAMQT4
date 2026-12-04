@@ -234,7 +234,7 @@ bool grid::generateMesh(CIsoSurface<float>& iso,
     return true;
 }
 
-void grid::generatesurf(int i)
+bool grid::generatesurf(int i)
 {
     auto* surface = surfaces.at(i);
 
@@ -248,7 +248,7 @@ void grid::generatesurf(int i)
         CIsoSurface<float> iso;
 
         if (!generateMesh(iso, contourValue, normalGrad))
-            return;
+            return false;
 
         copyMeshToSurface(iso, surface);
 
@@ -261,7 +261,7 @@ void grid::generatesurf(int i)
         const float absContour = std::abs(contourValue);
 
         if (!std::isfinite(absContour))
-            return;
+            return false;
 
         QVector<VertexNormalData> positiveVertices;
         QVector<GLuint> positiveIndices;
@@ -277,7 +277,7 @@ void grid::generatesurf(int i)
             CIsoSurface<float> iso;
 
             if (!generateMesh(iso, absContour, normalGrad))
-                return;
+                return false;
 
             if (iso.m_nVertices > 0 && iso.m_nTriangles > 0) {
 
@@ -298,7 +298,7 @@ void grid::generatesurf(int i)
             CIsoSurface<float> iso;
 
             if (!generateMesh(iso, -absContour, normalGrad))
-                return;
+                return false;
 
             if (iso.m_nVertices > 0 && iso.m_nTriangles > 0) {
 
@@ -334,6 +334,8 @@ void grid::generatesurf(int i)
 
     surface->setgridnxyz(nx, ny, nz);
     surface->generategridbounds(bounds);
+
+    return true;
 }
 
 QPoint grid::getinitialposition(){

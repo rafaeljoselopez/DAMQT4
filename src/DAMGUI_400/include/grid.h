@@ -76,9 +76,10 @@ signals:
     void surfacedeleted();
 
 public slots:
+    bool generatesurf(int);
+
     void addisosurf();
     void deletesurf(int);
-    void generatesurf(int);
     void toggleshowsurf(int);
 
 private:
