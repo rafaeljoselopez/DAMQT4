@@ -874,14 +874,30 @@ void isosurface::CHKtranslucence_changed(){
     emit updatedisplay();
 }
 
+bool isosurface::requestSurfaceGeneration()
+{
+    bool success = false;
+
+    emit generatesurface(success);
+
+    return success;
+}
+
 void isosurface::commitContourValue(float contour)
 {
     if (contourvalue == contour)
         return;
 
+    const float previousContour = contourvalue;
+
     contourvalue = contour;
 
-    requestSurfaceGeneration();
+    if (!requestSurfaceGeneration()) {
+        contourvalue = previousContour;
+        updateContourControls();
+        return;
+    }
+
     emit updatedisplay();
 }
 
@@ -1033,15 +1049,6 @@ void isosurface::RBTsurftype_changed(){
     else
         solidsurf = false;
     emit updatedisplay();
-}
-
-bool isosurface::requestSurfaceGeneration()
-{
-    bool success = false;
-
-    emit generatesurface(success);
-
-    return success;
 }
 
 void isosurface::SLDcontourvalue_changed(int ix)
