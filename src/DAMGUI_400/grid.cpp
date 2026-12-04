@@ -115,16 +115,16 @@ void grid::addisosurf()
 
     surface->setcompatderiv(compatderiv);
 
-    // Connect geometry generation independently of the editor
+    // Connect synchronous geometry generation independently of the editor
 
     connect(surface, &isosurface::generatesurface,
-            this, [this, surface]() {
+            this, [this, surface](bool &success) {
 
                 const int index = surfaces.indexOf(surface);
 
-                if (index >= 0)
-                    generatesurf(index);
-            });
+                success = index >= 0 && generatesurf(index);
+
+            }, Qt::DirectConnection);
 
     // Forward display update requests
 

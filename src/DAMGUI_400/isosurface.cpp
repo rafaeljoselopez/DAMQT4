@@ -558,7 +558,7 @@ float isosurface::getscalevalueFloat(int ix,
 
 void isosurface::toggleshowsurf(){
     setvisible(!isvisible());
-    emit generatesurface();
+    requestSurfaceGeneration();
     emit updatedisplay();
 }
 
@@ -800,7 +800,7 @@ void isosurface::BTNsurfcolor_clicked(){
     else{
         lblstring = QString("QPushButton { color : rgb(255, 255, 255); background-color : rgb(%1,%2,%3); }").arg(r).arg(g).arg(b);
     }
-    emit generatesurface();
+    requestSurfaceGeneration();
     emit updatelabelcolor(lblstring);
     emit updatedisplay();
 }
@@ -839,13 +839,13 @@ void isosurface::CHKbothsigns_changed(bool checked)
 
     updateContourControls();
 
-    emit generatesurface();
+    requestSurfaceGeneration();
     emit updatedisplay();
 }
 
 void isosurface::CHKnormalgrad_changed(){
     normalgrad = CHKnormalgrad->isChecked();
-    emit generatesurface();
+    requestSurfaceGeneration();
     emit updatedisplay();
 }
 
@@ -881,7 +881,7 @@ void isosurface::commitContourValue(float contour)
 
     contourvalue = contour;
 
-    emit generatesurface();
+    requestSurfaceGeneration();
     emit updatedisplay();
 }
 
@@ -1035,6 +1035,15 @@ void isosurface::RBTsurftype_changed(){
     emit updatedisplay();
 }
 
+bool isosurface::requestSurfaceGeneration()
+{
+    bool success = false;
+
+    emit generatesurface(success);
+
+    return success;
+}
+
 void isosurface::SLDcontourvalue_changed(int ix)
 {
     const float contour = getscalevalueFloat(
@@ -1102,7 +1111,7 @@ void isosurface::SLDopacity_changed(int ix){
 
 void isosurface::SLDopacity_released(){
     opacity = 0.01f * SLDopacity->value();
-    emit generatesurface();
+    requestSurfaceGeneration();
     emit updatedisplay();
 }
 

@@ -152,7 +152,7 @@ public:
     void setvisible(bool);
 
 signals:
-    void generatesurface();
+    void generatesurface(bool &success);
     void opendialog();
     void updatedisplay();
     void updatelabelcolor(QString);
@@ -207,6 +207,7 @@ private:
     int logdlt = 3;
     int nprocessors = 1;
 
+    bool requestSurfaceGeneration();
     void commitContourValue(float contour);
     void updateContourControls();
 
