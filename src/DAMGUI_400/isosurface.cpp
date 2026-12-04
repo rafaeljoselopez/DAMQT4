@@ -810,18 +810,18 @@ void isosurface::CHKbothsigns_changed(bool checked)
     if (bothsigns == checked)
         return;
 
+    // Preserve the previous state
+
+    const bool previousBothSigns = bothsigns;
+    const bool previousSingleSignNegative = singleSignNegative;
+    const float previousContour = contourvalue;
+
     if (checked) {
-
         // Preserve the sign selected in single-sign mode
-
         singleSignNegative = contourvalue < 0.0f;
-
         contourvalue = qAbs(contourvalue);
-
     } else {
-
         // Restore the sign selected before enabling both signs
-
         contourvalue = singleSignNegative
                            ? -qAbs(contourvalue)
                            :  qAbs(contourvalue);
@@ -839,7 +839,22 @@ void isosurface::CHKbothsigns_changed(bool checked)
 
     updateContourControls();
 
-    requestSurfaceGeneration();
+    if (!requestSurfaceGeneration()) {
+
+        // Restore the previous state
+
+        setBothSigns(previousBothSigns);
+        singleSignNegative = previousSingleSignNegative;
+        contourvalue = previousContour;
+
+        const QSignalBlocker blocker(CHKbothsigns);
+        CHKbothsigns->setChecked(previousBothSigns);
+
+        updateContourControls();
+
+        return;
+    }
+
     emit updatedisplay();
 }
 
