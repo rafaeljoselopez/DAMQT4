@@ -106,6 +106,7 @@ public:
     bool getshowgridbound();
     bool gettranslucence();
     bool getsolidsurf();
+    bool hasGeneratedGeometry() const;
     bool saveToFile(const QString &filename) const;
 
     int getscalevalueInt(float, int, int, float, float, bool);
@@ -135,6 +136,7 @@ public:
     QVector <VertexNormalData> gridvertices;  // vertices of triangles in grid boundaries (position, normal, color)
 
     void generategridbounds(const float *);
+    void markGeometryGenerated();
     void setcompatderiv(bool);
     void setcontourvalue(float);
     void setgridnxyz(int nx, int ny, int nz);
@@ -195,6 +197,7 @@ private:
     bool bothsigns = false;             // If true, displays isosurfaces of both signs
     bool compatderiv;
     bool editoropen;
+    bool geometryGenerated = false;
     bool isdensity = false;
     bool normalgrad = false;            // If true, computes normals from interpolated gradient
     bool solidsurf;                     // If true, surface display is solid, if false, surface display is wire frame

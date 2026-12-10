@@ -1325,6 +1325,11 @@ bool isosurface::gettranslucence(){
     return translucence;
 }
 
+bool isosurface::hasGeneratedGeometry() const
+{
+    return geometryGenerated;
+}
+
 bool isosurface::isvisible(){
     return visible;
 }
@@ -1479,6 +1484,11 @@ float isosurface::contourRangeMax() const
     return bothsigns
                ? qMax(qAbs(mincontourvalue), qAbs(maxcontourvalue))
                : maxcontourvalue;
+}
+
+void isosurface::markGeometryGenerated()
+{
+    geometryGenerated = true;
 }
 
 void isosurface::setcompatderiv(bool a){

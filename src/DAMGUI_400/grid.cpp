@@ -374,6 +374,8 @@ bool grid::generatesurf(int i)
     surface->setgridnxyz(nx, ny, nz);
     surface->generategridbounds(bounds);
 
+    surface->markGeometryGenerated();
+
     return true;
 }
 
