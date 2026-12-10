@@ -196,7 +196,7 @@ private:
     bool active;                        // If true, the surface is active for transformations
     bool bothsigns = false;             // If true, displays isosurfaces of both signs
     bool compatderiv;
-    bool editoropen;
+    bool editoropen = false;
     bool geometryGenerated = false;
     bool isdensity = false;
     bool normalgrad = false;            // If true, computes normals from interpolated gradient
