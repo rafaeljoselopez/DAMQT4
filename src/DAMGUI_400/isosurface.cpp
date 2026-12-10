@@ -206,7 +206,8 @@ togglingGroupBox * isosurface::editisosurface(){
         CHKnormalgrad = new QCheckBox(tr("Compute normals from interpolated gradient"));
     CHKnormalgrad->setChecked(normalgrad);
     CHKnormalgrad->setVisible(compatderiv);
-    connect(CHKnormalgrad, SIGNAL(stateChanged(int)), this, SLOT(CHKnormalgrad_changed()));
+    connect(CHKnormalgrad, &QCheckBox::toggled,
+            this, &isosurface::CHKnormalgrad_changed);
 
     //        Show grid
     if (!CHKshowgrid)
@@ -858,9 +859,29 @@ void isosurface::CHKbothsigns_changed(bool checked)
     emit updatedisplay();
 }
 
-void isosurface::CHKnormalgrad_changed(){
-    normalgrad = CHKnormalgrad->isChecked();
-    requestSurfaceGeneration();
+void isosurface::CHKnormalgrad_changed()
+{
+    const bool checked = CHKnormalgrad->isChecked();
+
+    if (normalgrad == checked)
+        return;
+
+    const bool previousNormalGrad = normalgrad;
+
+    normalgrad = checked;
+
+    if (!requestSurfaceGeneration()) {
+
+        // Restore the previous normal calculation method
+
+        normalgrad = previousNormalGrad;
+
+        const QSignalBlocker blocker(CHKnormalgrad);
+        CHKnormalgrad->setChecked(previousNormalGrad);
+
+        return;
+    }
+
     emit updatedisplay();
 }
 

@@ -196,7 +196,7 @@ private:
     bool compatderiv;
     bool editoropen;
     bool isdensity = false;
-    bool normalgrad;                    // If ture, computes normals from inerpolated gradient
+    bool normalgrad = false;            // If true, computes normals from interpolated gradient
     bool solidsurf;                     // If true, surface display is solid, if false, surface display is wire frame
     bool showgridbound;                 // If true displays grid boundaries
     bool singleSignNegative = false;
