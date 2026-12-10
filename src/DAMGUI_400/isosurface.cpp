@@ -69,7 +69,7 @@ isosurface::isosurface(QWidget *parent)
 //
 //  ------------------------------------------------------------------------------------------------------------------
 
-togglingGroupBox * isosurface::editisosurface(){
+togglingGroupBox *isosurface::editisosurface(){
     if (!FRMisosurface)
         FRMisosurface = new togglingGroupBox();
     //        Contour value
@@ -210,12 +210,13 @@ togglingGroupBox * isosurface::editisosurface(){
             this, &isosurface::CHKnormalgrad_changed);
 
     //        Show grid
-    if (!CHKshowgrid)
+    if (!CHKshowgrid) {
         CHKshowgrid = new QCheckBox(tr("Show grid boundaries"));
-    CHKshowgrid->setChecked(false);
-    showgridbound = false;
-    connect(CHKshowgrid, SIGNAL(stateChanged(int)), this, SLOT(CHKshowgrid_changed()));
+        CHKshowgrid->setChecked(showgridbound);
 
+        connect(CHKshowgrid, &QCheckBox::toggled,
+                this, &isosurface::CHKshowgrid_changed);
+    }
 
     if (!FRMhighquality)
         FRMhighquality = new QGroupBox(tr("High quality surface"));

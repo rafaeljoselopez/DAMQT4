@@ -201,7 +201,7 @@ private:
     bool isdensity = false;
     bool normalgrad = false;            // If true, computes normals from interpolated gradient
     bool solidsurf;                     // If true, surface display is solid, if false, surface display is wire frame
-    bool showgridbound;                 // If true displays grid boundaries
+    bool showgridbound = false;         // If true displays grid boundaries
     bool singleSignNegative = false;
     bool translucence;                  // If true, translucence correction is applied
     bool visible;                       // If true the surface is displayed
