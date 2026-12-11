@@ -115,6 +115,20 @@ void grid::addisosurf()
 
     surface->setcompatderiv(compatderiv);
 
+    // Initialize grid dimensions and boundary geometry
+
+    const float bounds[6] = {
+        sup_corner_min.x(),
+        sup_corner_max.x(),
+        sup_corner_min.y(),
+        sup_corner_max.y(),
+        sup_corner_min.z(),
+        sup_corner_max.z()
+    };
+
+    surface->setgridnxyz(nx, ny, nz);
+    surface->generategridbounds(bounds);
+
     // Connect synchronous geometry generation independently of the editor
 
     connect(surface, &isosurface::generatesurface,
@@ -362,22 +376,11 @@ bool grid::generatesurf(int i)
             );
     }
 
-    const float bounds[6] = {
-        sup_corner_min.x(),
-        sup_corner_max.x(),
-        sup_corner_min.y(),
-        sup_corner_max.y(),
-        sup_corner_min.z(),
-        sup_corner_max.z()
-    };
-
-    surface->setgridnxyz(nx, ny, nz);
-    surface->generategridbounds(bounds);
-
     surface->markGeometryGenerated();
 
     return true;
 }
+
 
 QPoint grid::getinitialposition(){
     return initialposition;
