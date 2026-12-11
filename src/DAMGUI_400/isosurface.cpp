@@ -196,10 +196,13 @@ togglingGroupBox *isosurface::editisosurface(){
     connect(SLDopacity, SIGNAL(sliderReleased()), this, SLOT(SLDopacity_released()));
 
 //        Translucency correction
-    if (!CHKtranslucence)
+    if (!CHKtranslucence) {
         CHKtranslucence = new QCheckBox(tr("Translucence correction"));
-    CHKtranslucence->setChecked(false);
-    connect(CHKtranslucence, SIGNAL(stateChanged(int)), this, SLOT(CHKtranslucence_changed()));
+        CHKtranslucence->setChecked(gettranslucence());
+
+        connect(CHKtranslucence, &QCheckBox::toggled,
+                this, &isosurface::CHKtranslucence_changed);
+    }
 
 //        Normals computed from interpolated gradient
     if (!CHKnormalgrad)
@@ -906,8 +909,14 @@ void isosurface::CHKmpi_changed(int state)
     }
 }
 
-void isosurface::CHKtranslucence_changed(){
-    settranslucence(!gettranslucence());
+void isosurface::CHKtranslucence_changed()
+{
+    const bool checked = CHKtranslucence->isChecked();
+
+    if (gettranslucence() == checked)
+        return;
+
+    settranslucence(checked);
     emit updatedisplay();
 }
 
