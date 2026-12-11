@@ -97,10 +97,11 @@ togglingGroupBox *isosurface::editisosurface(){
     if (!RBTscalelog)
         RBTscalelog = new QRadioButton(tr("Logarithmic"));
 
-    RBTscalelog->setChecked(true);
-
     if (!RBTscalelin)
         RBTscalelin = new QRadioButton(tr("Linear"));
+
+    RBTscalelog->setChecked(logarithmicScale);
+    RBTscalelin->setChecked(!logarithmicScale);
 
     if (!SLDcontourvalue)
         SLDcontourvalue = new QSlider(Qt::Horizontal);
@@ -133,7 +134,7 @@ togglingGroupBox *isosurface::editisosurface(){
     if (!LBLsensitive)
         LBLsensitive = new QLabel(tr("Sensitiveness")+":");
 
-    LBLsensitive->setVisible(true);
+    LBLsensitive->setVisible(logarithmicScale);
 
     if (!SPBsensitive)
         SPBsensitive = new QSpinBox();
@@ -141,10 +142,8 @@ togglingGroupBox *isosurface::editisosurface(){
     SPBsensitive->setMinimum(1);
     SPBsensitive->setMaximum(3);
     SPBsensitive->setMaximumWidth(50);
-    SPBsensitive->setValue(3);
-    SPBsensitive->setVisible(true);
-
-    logdlt = SPBsensitive->value();
+    SPBsensitive->setValue(logdlt);
+    SPBsensitive->setVisible(logarithmicScale);
 
     updateContourControls();
 
@@ -1083,10 +1082,12 @@ void isosurface::processOutput(int exitCode, QProcess::ExitStatus exitStatus){
 
 void isosurface::RBTscale_changed()
 {
+    logarithmicScale = RBTscalelog->isChecked();
+
     updateContourControls();
 
-    LBLsensitive->setVisible(RBTscalelog->isChecked());
-    SPBsensitive->setVisible(RBTscalelog->isChecked());
+    LBLsensitive->setVisible(logarithmicScale);
+    SPBsensitive->setVisible(logarithmicScale);
 }
 
 void isosurface::RBTsurftype_changed(){
@@ -1105,7 +1106,7 @@ void isosurface::SLDcontourvalue_changed(int ix)
         SLDcontourvalue->maximum(),
         contourRangeMin(),
         contourRangeMax(),
-        RBTscalelog->isChecked()
+        logarithmicScale
         );
 
     TXTcontourvalue->setText(
@@ -1136,7 +1137,6 @@ void isosurface::SLDcontourvalue_released()
     // Preserve the original contour if the slider has not moved
 
     if (ix == contourSliderStartPosition) {
-
         updateContourControls();
         return;
     }
@@ -1147,7 +1147,7 @@ void isosurface::SLDcontourvalue_released()
         SLDcontourvalue->maximum(),
         contourRangeMin(),
         contourRangeMax(),
-        RBTscalelog->isChecked()
+        logarithmicScale
         );
 
     TXTcontourvalue->setText(
@@ -1192,7 +1192,6 @@ void isosurface::TXTcontourvalue_changed()
         !std::isfinite(contour) ||
         contour < contourRangeMin() ||
         contour > contourRangeMax()) {
-
         updateContourControls();
         return;
     }
@@ -1219,7 +1218,7 @@ void isosurface::updateContourControls()
         SLDcontourvalue->maximum(),
         contourRangeMin(),
         contourRangeMax(),
-        RBTscalelog->isChecked()
+        logarithmicScale
         );
 
     SLDcontourvalue->setSliderPosition(ix);

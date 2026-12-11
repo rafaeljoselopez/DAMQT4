@@ -199,6 +199,7 @@ private:
     bool editoropen = false;
     bool geometryGenerated = false;
     bool isdensity = false;
+    bool logarithmicScale = true;    // Contour slider scale
     bool normalgrad = false;            // If true, computes normals from interpolated gradient
     bool solidsurf;                     // If true, surface display is solid, if false, surface display is wire frame
     bool showgridbound = false;         // If true displays grid boundaries
@@ -207,7 +208,7 @@ private:
     bool visible;                       // If true the surface is displayed
 
     int contourSliderStartPosition = 0;
-    int logdlt = 3;
+    int logdlt = 3;                  // Logarithmic scale sensitivity
     int nprocessors = 1;
 
     bool requestSurfaceGeneration();
