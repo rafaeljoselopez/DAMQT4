@@ -930,18 +930,32 @@ bool isosurface::requestSurfaceGeneration()
 
 void isosurface::commitContourValue(float contour)
 {
-    if (contourvalue == contour)
+    qDebug() << "CONTOUR COMMIT"
+             << this
+             << "previous =" << contourvalue
+             << "requested =" << contour;
+
+    if (contourvalue == contour) {
+        qDebug() << "CONTOUR UNCHANGED";
         return;
+    }
 
     const float previousContour = contourvalue;
 
     contourvalue = contour;
 
     if (!requestSurfaceGeneration()) {
+
+        qDebug() << "CONTOUR GENERATION FAILED"
+                 << "restoring =" << previousContour;
+
         contourvalue = previousContour;
         updateContourControls();
         return;
     }
+
+    qDebug() << "CONTOUR GENERATION SUCCESS"
+             << "contour =" << contourvalue;
 
     emit updatedisplay();
 }
@@ -1082,6 +1096,12 @@ void isosurface::processOutput(int exitCode, QProcess::ExitStatus exitStatus){
 
 void isosurface::RBTscale_changed()
 {
+
+    qDebug() << "CONTOUR SCALE CHANGED"
+             << this
+             << "previous =" << logarithmicScale
+             << "requested =" << RBTscalelog->isChecked();
+
     logarithmicScale = RBTscalelog->isChecked();
 
     updateContourControls();
@@ -1100,6 +1120,13 @@ void isosurface::RBTsurftype_changed(){
 
 void isosurface::SLDcontourvalue_changed(int ix)
 {
+
+    qDebug() << "CONTOUR SLIDER CHANGED"
+             << this
+             << "position =" << ix
+             << "sliderDown =" << SLDcontourvalue->isSliderDown()
+             << "stored =" << contourvalue;
+
     const float contour = getscalevalueFloat(
         ix,
         SLDcontourvalue->minimum(),
@@ -1126,17 +1153,29 @@ void isosurface::SLDcontourvalue_changed(int ix)
 
 void isosurface::SLDcontourvalue_pressed()
 {
+
+    qDebug() << "CONTOUR SLIDER PRESSED"
+             << this
+             << "position =" << SLDcontourvalue->sliderPosition();
+
     contourSliderStartPosition =
         SLDcontourvalue->sliderPosition();
 }
 
 void isosurface::SLDcontourvalue_released()
 {
+
+    qDebug() << "CONTOUR SLIDER RELEASED"
+             << this
+             << "position =" << SLDcontourvalue->sliderPosition()
+             << "start =" << contourSliderStartPosition;
+
     const int ix = SLDcontourvalue->sliderPosition();
 
     // Preserve the original contour if the slider has not moved
 
     if (ix == contourSliderStartPosition) {
+
         updateContourControls();
         return;
     }
@@ -1176,6 +1215,12 @@ void isosurface::SPBmpi_changed(int nprocessors)
 
 void isosurface::SPBsensitive_changed(int value)
 {
+
+    qDebug() << "CONTOUR SENSITIVITY CHANGED"
+             << this
+             << "previous =" << logdlt
+             << "requested =" << value;
+
     logdlt = value;
 
     updateContourControls();
@@ -1188,10 +1233,22 @@ void isosurface::TXTcontourvalue_changed()
     const float contour =
         TXTcontourvalue->text().toFloat(&ok);
 
+    qDebug() << "CONTOUR TEXT CHANGED"
+             << this
+             << "text =" << TXTcontourvalue->text()
+             << "parsed =" << contour
+             << "ok =" << ok
+             << "previous =" << contourvalue
+             << "min =" << contourRangeMin()
+             << "max =" << contourRangeMax();
+
     if (!ok ||
         !std::isfinite(contour) ||
         contour < contourRangeMin() ||
         contour > contourRangeMax()) {
+
+        qDebug() << "CONTOUR TEXT REJECTED";
+
         updateContourControls();
         return;
     }
@@ -1203,6 +1260,14 @@ void isosurface::TXTcontourvalue_changed()
 
 void isosurface::updateContourControls()
 {
+
+    qDebug() << "CONTOUR CONTROLS UPDATE"
+             << this
+             << "text =" << TXTcontourvalue->text()
+             << "stored =" << contourvalue
+             << "logarithmic =" << logarithmicScale
+             << "sensitivity =" << logdlt;
+
     const QSignalBlocker sliderBlocker(SLDcontourvalue);
     const QSignalBlocker textBlocker(TXTcontourvalue);
 
