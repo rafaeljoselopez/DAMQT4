@@ -165,14 +165,17 @@ togglingGroupBox *isosurface::editisosurface(){
     if (!FRMsurftype)
         FRMsurftype = new QGroupBox(tr("Surface type"));
 
-    if (!RBTsolidsurf)
+    if (!RBTsolidsurf) {
         RBTsolidsurf = new QRadioButton(tr("Solid surface"));
-    RBTsolidsurf->setChecked(solidsurf);
+
+        connect(RBTsolidsurf, &QRadioButton::toggled,
+                this, &isosurface::RBTsurftype_changed);
+    }
 
     if (!RBTwiresurf)
         RBTwiresurf = new QRadioButton(tr("Wire frame"));
-    RBTwiresurf->setChecked(!solidsurf);
-    connect(RBTsolidsurf, SIGNAL(toggled (bool)), this, SLOT(RBTsurftype_changed()));
+
+    setsolidsurf(solidsurf);
 
 //        Opacity
     if (!LBLopacity)
@@ -1110,11 +1113,15 @@ void isosurface::RBTscale_changed()
     SPBsensitive->setVisible(logarithmicScale);
 }
 
-void isosurface::RBTsurftype_changed(){
-    if (RBTsolidsurf->isChecked())
-        solidsurf = true;
-    else
-        solidsurf = false;
+void isosurface::RBTsurftype_changed()
+{
+    const bool checked = RBTsolidsurf->isChecked();
+
+    if (solidsurf == checked)
+        return;
+
+    setsolidsurf(checked);
+
     emit updatedisplay();
 }
 
@@ -1607,9 +1614,17 @@ void isosurface::set_ProjectName(QString name){
     ProjectName = name;
 }
 
-void isosurface::setsolidsurf(bool a){
+void isosurface::setsolidsurf(bool a)
+{
     solidsurf = a;
-    RBTsolidsurf->setChecked(solidsurf);
+
+    if (RBTsolidsurf && RBTwiresurf) {
+        const QSignalBlocker solidBlocker(RBTsolidsurf);
+        const QSignalBlocker wireBlocker(RBTwiresurf);
+
+        RBTsolidsurf->setChecked(solidsurf);
+        RBTwiresurf->setChecked(!solidsurf);
+    }
 }
 
 void isosurface::setsurfcolor(QColor a){

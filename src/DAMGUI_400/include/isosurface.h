@@ -193,15 +193,14 @@ public slots:
     void TXTcontourvalue_changed();
 
 private:
-    bool active;                        // If true, the surface is active for transformations
     bool bothsigns = false;             // If true, displays isosurfaces of both signs
-    bool compatderiv;
+    bool compatderiv = false;           // If true, grid derivatives are available
     bool editoropen = false;
     bool geometryGenerated = false;
     bool isdensity = false;
-    bool logarithmicScale = true;    // Contour slider scale
+    bool logarithmicScale = true;       // Contour slider scale
     bool normalgrad = false;            // If true, computes normals from interpolated gradient
-    bool solidsurf;                     // If true, surface display is solid, if false, surface display is wire frame
+    bool solidsurf = true;              // If true, surface display is solid, if false, surface display is wire frame
     bool showgridbound = false;         // If true displays grid boundaries
     bool singleSignNegative = false;
     bool translucence;                  // If true, translucence correction is applied
