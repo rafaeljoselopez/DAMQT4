@@ -698,7 +698,7 @@ bool grid::readpltnew(QString fileName){
     const char *file = fileNameUtf8.constData();
     if (!fun)   fun   = new VVBuffer(file, nx, ny, nz);
     float *dp = fun->data();
-    float min = FLT_MAX, max = FLT_MIN;
+    float min = FLT_MAX, max = -FLT_MAX;
     float vaux[6];
     QByteArray bytar;
     if (fdouble){
