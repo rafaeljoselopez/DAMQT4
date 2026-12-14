@@ -570,9 +570,13 @@ float isosurface::getscalevalueFloat(int ix,
     return qBound(f0, static_cast<float>(fx), f1);
 }
 
-void isosurface::toggleshowsurf(){
+void isosurface::toggleshowsurf()
+{
     setvisible(!isvisible());
-    requestSurfaceGeneration();
+
+    if (isvisible() && !hasGeneratedGeometry())
+        requestSurfaceGeneration();
+
     emit updatedisplay();
 }
 
