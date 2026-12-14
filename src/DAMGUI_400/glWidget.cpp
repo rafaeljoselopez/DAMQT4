@@ -5923,6 +5923,17 @@ void glWidget::BTNsettings_clicked(){
 
 void glWidget::BTNretrieveSettings_clicked()
 {
+    // Capture retrieval options before rebuilding any UI controls
+    const bool retrieveMolecules = CHKsettingsmolecs->isChecked();
+    const bool retrievePosition = CHKsettingspos->isChecked();
+    const bool retrieveRotation = CHKsettingsrot->isChecked();
+    const bool retrieveSurfaces = CHKsettingssurf->isChecked();
+    const bool retrieveGrids = CHKsettingsgrids->isChecked();
+    const bool retrieveLights = CHKsettingslights->isChecked();
+    const bool retrieveBackground = CHKsettingsbkg->isChecked();
+    const bool retrieveBalls = CHKsettingsballs->isChecked();
+    const bool retrieveViewport = CHKsettingsviewport->isChecked();
+
     QFileDialog fileDialog(this);
     fileDialog.setWindowFlags(Qt::WindowStaysOnTopHint);
     fileDialog.setDirectory(ProjectFolder);
@@ -5962,7 +5973,7 @@ void glWidget::BTNretrieveSettings_clicked()
     const SettingsReader reader(fileName);
     const MoleculeSettingsLoader moleculeLoader(reader);
 
-    if (CHKsettingsmolecs->isChecked()) {
+    if (retrieveMolecules) {
         const int moleculeCount =
             reader.intValue("V3DMOLECULES","nummolecs");
 
@@ -6017,23 +6028,23 @@ void glWidget::BTNretrieveSettings_clicked()
             moleculeLoader.applyMoleculeSettings(
                 mol,
                 section,
-                CHKsettingspos->isChecked(),
-                CHKsettingsrot->isChecked()
+                retrievePosition,
+                retrieveRotation
             );
 
             mol->beginEditorUpdateBatch();
 
-            if (CHKsettingssurf->isChecked())
+            if (retrieveSurfaces)
                 moleculeLoader.loadSurfaces(mol,section);
 
-            if (CHKsettingsgrids->isChecked())
+            if (retrieveGrids)
                 moleculeLoader.loadGrids(mol,section);
 
             mol->endEditorUpdateBatch();
         }
     }
 
-    if (CHKsettingslights->isChecked()) {
+    if (retrieveLights) {
         QColor color;
 
         if (reader.colorValue(
@@ -6064,7 +6075,7 @@ void glWidget::BTNretrieveSettings_clicked()
         }
     }
 
-    if (CHKsettingsbkg->isChecked()) {
+    if (retrieveBackground) {
         QColor color;
 
         if (reader.colorValue(
@@ -6077,7 +6088,7 @@ void glWidget::BTNretrieveSettings_clicked()
         }
     }
 
-    if (CHKsettingsballs->isChecked()) {
+    if (retrieveBalls) {
         const float savedBallRadius =
             reader.floatValue("V3DBALLS","ballradius");
 
@@ -6099,7 +6110,7 @@ void glWidget::BTNretrieveSettings_clicked()
         ballcyl_changed();
     }
 
-    if (CHKsettingsviewport->isChecked()) {
+    if (retrieveViewport) {
         const float savedFov =
             reader.floatValue("V3DVIEWPORT","fov");
 
