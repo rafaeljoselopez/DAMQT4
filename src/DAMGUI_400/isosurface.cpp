@@ -178,24 +178,31 @@ togglingGroupBox *isosurface::editisosurface(){
     setsolidsurf(solidsurf);
 
 //        Opacity
-    if (!LBLopacity)
+
+    if (!LBLopacity) {
         LBLopacity = new QLabel();
-    LBLopacity->setText(tr("Opacity:"));
+        LBLopacity->setText(tr("Opacity:"));
+    }
 
     if (!LBLalpha)
         LBLalpha = new QLabel();
-    LBLalpha->setText(QString("%1").arg((int)100.f * opacity));
 
-    if (!SLDopacity)
+    if (!SLDopacity) {
         SLDopacity = new QSlider(Qt::Horizontal);
-    SLDopacity->setRange(0,100);
-    SLDopacity->setSingleStep(1);
-    SLDopacity->setPageStep(10);
-    SLDopacity->setTickPosition(QSlider::TicksBelow);
-    SLDopacity->setValue(100.f * opacity);
-    connect(SLDopacity, SIGNAL(valueChanged(int)), this, SLOT(SLDopacity_changed(int)));
-    connect(SLDopacity, SIGNAL(valueChanged(int)), LBLalpha, SLOT(setNum(int)));
-    connect(SLDopacity, SIGNAL(sliderReleased()), this, SLOT(SLDopacity_released()));
+
+        SLDopacity->setRange(0, 100);
+        SLDopacity->setSingleStep(1);
+        SLDopacity->setPageStep(10);
+        SLDopacity->setTickPosition(QSlider::TicksBelow);
+
+        connect(SLDopacity, &QSlider::valueChanged,
+                this, &isosurface::SLDopacity_changed);
+
+        connect(SLDopacity, &QSlider::sliderReleased,
+                this, &isosurface::SLDopacity_released);
+    }
+
+    setopacity(opacity);
 
 //        Translucency correction
     if (!CHKtranslucence) {
@@ -1219,13 +1226,30 @@ void isosurface::SLDcontourvalue_released()
     commitContourValue(contour);
 }
 
-void isosurface::SLDopacity_changed(int ix){
-    setopacity(float(ix)/100.);
+void isosurface::SLDopacity_changed(int ix)
+{
+    LBLalpha->setNum(ix);
+
+    if (SLDopacity->isSliderDown())
+        return;
+
+    SLDopacity_released();
 }
 
-void isosurface::SLDopacity_released(){
-    opacity = 0.01f * SLDopacity->value();
-    requestSurfaceGeneration();
+void isosurface::SLDopacity_released()
+{
+    const float newOpacity = SLDopacity->value() / 100.0f;
+
+    if (opacity == newOpacity && hasGeneratedGeometry())
+        return;
+
+    setopacity(newOpacity);
+
+    // Generate geometry only if it has never been generated successfully
+
+    if (!hasGeneratedGeometry())
+        requestSurfaceGeneration();
+
     emit updatedisplay();
 }
 
@@ -1617,8 +1641,27 @@ void isosurface::setname(QString a){
     basename = get_basename();
 }
 
-void isosurface::setopacity(float a){
-    opacity = a;
+void isosurface::setopacity(float a)
+{
+    if (opacity != a) {
+        opacity = a;
+
+        for (VertexNormalData &vertex : allvertices)
+            vertex.color.setW(opacity);
+
+        for (VertexNormalData &vertex : oppositevertices)
+            vertex.color.setW(opacity);
+    }
+
+    const int percentage = qRound(100.0f * opacity);
+
+    if (SLDopacity) {
+        const QSignalBlocker blocker(SLDopacity);
+        SLDopacity->setValue(percentage);
+    }
+
+    if (LBLalpha)
+        LBLalpha->setNum(percentage);
 }
 
 void isosurface::set_ProjectFolder(QString name){
