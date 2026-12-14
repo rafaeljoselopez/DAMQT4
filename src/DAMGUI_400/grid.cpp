@@ -36,7 +36,7 @@
 
 #include <QtDebug>
 
-#include <float.h>     // For FLT_MAX and FLT_MIN  (highest and lowest float numbers
+#include <float.h>     // For FLT_MAX
 #include <cmath>       // std::abs
 #include <utility>
 

@@ -2828,7 +2828,7 @@ bool Viewer2D::readcntfile(QString filename)
         delete(grafica->surf2d);
     grafica->surf2d = new QVector<double>(nu*nv);
     zmincnt = FLT_MAX;
-    zmaxcnt = FLT_MIN;
+    zmaxcnt = -FLT_MAX;
     float *buff=new float[nu];
     grafica->surf2d->begin();
     zero = 0.;
