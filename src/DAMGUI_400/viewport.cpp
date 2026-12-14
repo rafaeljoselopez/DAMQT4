@@ -27,6 +27,7 @@
 //
 
 #include "viewport.h"
+#include <QSignalBlocker>
 
 viewport::viewport(QWidget *parent) : QWidget()
 {
@@ -130,6 +131,21 @@ void viewport::create_viewport_layouts(){
 
 void viewport::setfov(double a){
     SPBfov->setValue(a);
+}
+
+void viewport::setViewportParameters(double angle,
+                                     double nearPlane,
+                                     double farPlane)
+{
+    const QSignalBlocker blockerFov(SPBfov);
+    const QSignalBlocker blockerNear(SPBznear);
+    const QSignalBlocker blockerFar(SPBzfar);
+
+    SPBfov->setValue(angle);
+
+    SPBzfar->setValue(farPlane);
+    SPBznear->setMaximum(SPBzfar->value());
+    SPBznear->setValue(nearPlane);
 }
 
 void viewport::setzfar(double a){

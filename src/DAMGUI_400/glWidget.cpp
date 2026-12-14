@@ -3515,16 +3515,15 @@ void glWidget::create_viewport_menu(){
 
     BTNviewport = new QPushButton();
     BTNviewport->setText(tr("Manage viewport"));
-//    connections << connect(BTNviewport,SIGNAL(clicked(bool)),this,SLOT(BTNviewport_clicked()));
 
-//    connections << connect(QDLwindow->viewportdialog,SIGNAL(viewportchanged()),this,SLOT(viewport_changed()));
+    QDLwindow->viewportdialog->setViewportParameters(
+        fov, zNear, zFar);
 
     connect(BTNviewport,&QPushButton::clicked,
             this,&glWidget::BTNviewport_clicked);
 
     connect(QDLwindow->viewportdialog,&viewport::viewportchanged,
             this,&glWidget::viewport_changed);
-
 }
 
 
@@ -4599,9 +4598,8 @@ void glWidget::BTNviewport_clicked(){
 
 void glWidget::updateviewport(){
     if (QDLwindow){
-        QDLwindow->viewportdialog->setfov(fov);
-        QDLwindow->viewportdialog->setznear(zNear);
-        QDLwindow->viewportdialog->setzfar(zFar);
+        QDLwindow->viewportdialog->setViewportParameters(
+            fov, zNear, zFar);
     }
     if (window){
         window->setfov(fov);

@@ -57,6 +57,7 @@ public:
     QGroupBox * getFRMviewport();
 
     void setfov(double);
+    void setViewportParameters(double angle, double nearPlane, double farPlane);
     void setznear(double);
     void setzfar(double);
 
