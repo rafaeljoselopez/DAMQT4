@@ -3439,32 +3439,32 @@ void glWidget::create_lights_menu(){
     QDLwindow->lightsdialog->setspecularindex(window->getSpecularIndex());
     QDLwindow->lightsdialog->setlightsposition(window->getLigthPosition());
 
-//    connections << connect(BTNlights,SIGNAL(clicked(bool)),this,SLOT(BTNlights_clicked()));
-//    connections << connect(QDLwindow->lightsdialog, SIGNAL(ambientcolorchanged(QColor)), window, SLOT(setAmbientColor(QColor)));
-//    connections << connect(QDLwindow->lightsdialog, SIGNAL(bkgcolorchanged(QColor)), window, SLOT(setBkgColor(QColor)));
-//    connections << connect(QDLwindow->lightsdialog, SIGNAL(lightcolorchanged(QColor)), window, SLOT(setLightColor(QColor)));
-//    connections << connect(QDLwindow->lightsdialog, SIGNAL(specularcolorchanged(QColor)), window, SLOT(setSpecularColor(QColor)));
-//    connections << connect(QDLwindow->lightsdialog, SIGNAL(lightschanged(QVector3D)), window, SLOT(setlightsposition(QVector3D)));
-//    connections << connect(QDLwindow->lightsdialog, SIGNAL(lightpowerchanged(float)), window, SLOT(setLightPower(float)));
-//    connections << connect(QDLwindow->lightsdialog, SIGNAL(attenuationchanged(bool)), window, SLOT(setlinearattenuation(bool)));
-//    connections << connect(QDLwindow->lightsdialog, SIGNAL(specularindexchanged(float)), window, SLOT(setSpecularIndex(float)));
-
-//    connections << connect(QDLwindow->lightsdialog, SIGNAL(updateandmoveToTop()), this, SLOT(emitmovetotop()));
-
     connect(BTNlights,&QPushButton::clicked,
             this,&glWidget::BTNlights_clicked);
 
     connect(QDLwindow->lightsdialog,&lights::ambientcolorchanged,
-            window,&glWindow::setAmbientColor);
+            this,[this](QColor color){
+                ambientcolor = color;
+                if (window)
+                    window->setAmbientColor(color);
+            });
 
     connect(QDLwindow->lightsdialog,&lights::bkgcolorchanged,
             window,&glWindow::setBkgColor);
 
     connect(QDLwindow->lightsdialog,&lights::lightcolorchanged,
-            window,&glWindow::setLightColor);
+            this,[this](QColor color){
+                lightcolor = color;
+                if (window)
+                    window->setLightColor(color);
+            });
 
     connect(QDLwindow->lightsdialog,&lights::specularcolorchanged,
-            window,&glWindow::setSpecularColor);
+            this,[this](QColor color){
+                specularcolor = color;
+                if (window)
+                    window->setSpecularColor(color);
+            });
 
     connect(QDLwindow->lightsdialog,&lights::lightschanged,
             window,&glWindow::setlightsposition);
