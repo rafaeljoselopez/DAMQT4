@@ -142,6 +142,11 @@ void MoleculeSettingsWriter::writeSurface(
     );
 
     writer_.writeBool(
+        QString("visible_%1").arg(index),
+        surf->getvisible()
+    );
+
+    writer_.writeBool(
         QString("solid_%1").arg(index),
         surf->getsolidsurf()
     );

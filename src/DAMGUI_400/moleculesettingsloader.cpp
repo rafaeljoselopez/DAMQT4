@@ -172,6 +172,14 @@ void MoleculeSettingsLoader::applySurfaceSettings(
     );
 
     surf->resetsurface();
+
+    surf->setvisible(
+        reader_.boolValue(
+            section,
+            QString("visible_%1").arg(surfaceIndex),
+            true
+            )
+    );
 }
 
 
