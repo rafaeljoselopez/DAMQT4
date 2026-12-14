@@ -4408,13 +4408,19 @@ if (ierr .ne. 0) call error(1,'Memory error when allocating atomchargesbyl. Stop
     chargeneg = charge1neg + charge2neg
     chargepos = charge1pos + charge2pos
     if (lzdo) then
-        write(6,"(/'Valence electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15))") charge, charge1, charge2
-        write(6,"(/'Negative contributions to charges: total, one center, two-center = ', 3(2x,e22.15))") chargeneg, charge1neg, charge2neg
-        write(6,"(/'Positive contributions to charges: total, one center, two-center = ', 3(2x,e22.15),/)") chargepos, charge1pos, charge2pos
+        write(6,"(/'Valence electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15))") &
+            charge, charge1, charge2
+        write(6,"(/'Negative contributions to charges: total, one center, two-center = ', 3(2x,e22.15))") &
+            chargeneg, charge1neg, charge2neg
+        write(6,"(/'Positive contributions to charges: total, one center, two-center = ', 3(2x,e22.15),/)") &
+            chargepos, charge1pos, charge2pos
     else
-        write(6,"(/'Electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15))") charge, charge1, charge2
-        write(6,"(/'Negative contributions to charges: total, one center, two-center = ', 3(2x,e22.15))") chargeneg, charge1neg, charge2neg
-        write(6,"(/'Positive contributions to charges: total, one center, two-center = ', 3(2x,e22.15),/)") chargepos, charge1pos, charge2pos
+        write(6,"(/'Electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15))") &
+            charge, charge1, charge2
+        write(6,"(/'Negative contributions to charges: total, one center, two-center = ', 3(2x,e22.15))") &
+            chargeneg, charge1neg, charge2neg
+        write(6,"(/'Positive contributions to charges: total, one center, two-center = ', 3(2x,e22.15),/)") &
+            chargepos, charge1pos, charge2pos
     endif
     write(6,"('Highest value of l in the expansion of atomic densities = ', i4)") lmaxexp
     deallocate(dl, rl, sol)

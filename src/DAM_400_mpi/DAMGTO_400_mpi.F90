@@ -1836,10 +1836,10 @@ endif
                                 rmultiprank(lml1l2(j),ia-istart+1) = rmultiprank(lml1l2(j),ia-istart+1) &
                                          + bux * qlm1c((llm(lml1l2(j))+la+lb)/2) * dosl1i(llm(lml1l2(j)))
                                 if (lchargesbyl .and. lml1l2(j) .eq. 1) then
-                                    atomchargesbyl(la,ia-istart+1) = atomchargesbyl(la,ia-istart+1) + bux * qlm1c((llm(lml1l2(j))+la+lb)/2) &
-                                        * dosl1i(llm(lml1l2(j)))
-                                    mullikenchargesbyl(la,ia) = mullikenchargesbyl(la,ia) + bux * qlm1c((llm(lml1l2(j))+la+lb)/2) &
-                                        * dosl1i(llm(lml1l2(j)))
+                                    atomchargesbyl(la,ia-istart+1) = atomchargesbyl(la,ia-istart+1) &
+                                        + bux * qlm1c((llm(lml1l2(j))+la+lb)/2) * dosl1i(llm(lml1l2(j)))
+                                    mullikenchargesbyl(la,ia) = mullikenchargesbyl(la,ia) &
+                                        + bux * qlm1c((llm(lml1l2(j))+la+lb)/2) * dosl1i(llm(lml1l2(j)))
                                 endif
                                 fa(1:npntaj,lml1l2(j)) = fa(1:npntaj,lml1l2(j)) + bux * vaux1c(1:npntaj,npl1l2(j))
                             enddo
@@ -2003,7 +2003,8 @@ endif
                         else
                             bux = uno
                         endif
-                        aux = aux + rmultiprank(lm,ia-istart+1) * rmultiprank(lm,ia-istart+1) * bux * fact(l+abs(m)) * facti(l-abs(m))
+                        aux = aux + rmultiprank(lm,ia-istart+1) * rmultiprank(lm,ia-istart+1) * bux * fact(l+abs(m)) &
+                            * facti(l-abs(m))
                     enddo
                     rmultipmod(l) = sqrt(aux)
                 enddo
@@ -2628,10 +2629,10 @@ endif
                                 rmultiprank(lml1l2(j),ia-istart+1) = rmultiprank(lml1l2(j),ia-istart+1) &
                                          + bux * qlm1c((llm(lml1l2(j))+la+lb)/2) * dosl1i(llm(lml1l2(j)))
                                 if (lchargesbyl .and. lml1l2(j) .eq. 1) then
-                                    atomchargesbyl(la,ia-istart+1) = atomchargesbyl(la,ia-istart+1) + bux * qlm1c((llm(lml1l2(j))+la+lb)/2) &
-                                        * dosl1i(llm(lml1l2(j)))
-                                    mullikenchargesbyl(la,ia) = mullikenchargesbyl(la,ia) + bux * qlm1c((llm(lml1l2(j))+la+lb)/2) &
-                                        * dosl1i(llm(lml1l2(j)))
+                                    atomchargesbyl(la,ia-istart+1) = atomchargesbyl(la,ia-istart+1) &
+                                        + bux * qlm1c((llm(lml1l2(j))+la+lb)/2) * dosl1i(llm(lml1l2(j)))
+                                    mullikenchargesbyl(la,ia) = mullikenchargesbyl(la,ia) &
+                                        + bux * qlm1c((llm(lml1l2(j))+la+lb)/2) * dosl1i(llm(lml1l2(j)))
                                 endif
                                 fa(1:npntaj,lml1l2(j)) = fa(1:npntaj,lml1l2(j)) + bux * vaux1c(1:npntaj,npl1l2(j))
                             enddo
@@ -2806,7 +2807,8 @@ endif
                         else
                             bux = uno
                         endif
-                        aux = aux + rmultiprank(lm,ia-istart+1) * rmultiprank(lm,ia-istart+1) * bux * fact(l+abs(m)) * facti(l-abs(m))
+                        aux = aux + rmultiprank(lm,ia-istart+1) * rmultiprank(lm,ia-istart+1) * bux * fact(l+abs(m)) &
+                            * facti(l-abs(m))
                     enddo
                     rmultipmod(l) = sqrt(aux)
                 enddo
@@ -5499,13 +5501,19 @@ endif
     chargeneg = charge1neg + charge2neg
     chargepos = charge1pos + charge2pos
     if (lzdo) then
-        write(6,"(/'Valence electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15))") charge, charge1, charge2
-        write(6,"(/'Negative contributions to charges: total, one center, two-center = ', 3(2x,e22.15))") chargeneg, charge1neg, charge2neg
-        write(6,"(/'Positive contributions to charges: total, one center, two-center = ', 3(2x,e22.15),/)") chargepos, charge1pos, charge2pos
+        write(6,"(/'Valence electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15))") &
+            charge, charge1, charge2
+        write(6,"(/'Negative contributions to charges: total, one center, two-center = ', 3(2x,e22.15))") &
+            chargeneg, charge1neg, charge2neg
+        write(6,"(/'Positive contributions to charges: total, one center, two-center = ', 3(2x,e22.15),/)") &
+            chargepos, charge1pos, charge2pos
     else
-        write(6,"(/'Electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15))") charge, charge1, charge2
-        write(6,"(/'Negative contributions to charges: total, one center, two-center = ', 3(2x,e22.15))") chargeneg, charge1neg, charge2neg
-        write(6,"(/'Positive contributions to charges: total, one center, two-center = ', 3(2x,e22.15),/)") chargepos, charge1pos, charge2pos
+        write(6,"(/'Electron charge computed from density matrix: total, one center, two-center = ', 3(2x,e22.15))") &
+            charge, charge1, charge2
+        write(6,"(/'Negative contributions to charges: total, one center, two-center = ', 3(2x,e22.15))") &
+            chargeneg, charge1neg, charge2neg
+        write(6,"(/'Positive contributions to charges: total, one center, two-center = ', 3(2x,e22.15),/)") &
+            chargepos, charge1pos, charge2pos
     endif
     write(6,"('Highest value of l in the expansion of atomic densities = ', i4)") lmaxexp
     deallocate(dl, rl, sol)
