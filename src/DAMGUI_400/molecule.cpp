@@ -3904,17 +3904,43 @@ void molecule::TXTforces_changed()
             );
 }
 
-void molecule::updateeditMoleculeDialog(){
-    if (QDLeditMolecule){
+void molecule::beginEditorUpdateBatch()
+{
+    ++editorUpdateBatchDepth;
+}
+
+void molecule::endEditorUpdateBatch()
+{
+    if (editorUpdateBatchDepth == 0)
+        return;
+
+    --editorUpdateBatchDepth;
+
+    if (editorUpdateBatchDepth == 0 && editorUpdatePending) {
+        editorUpdatePending = false;
+        updateeditMoleculeDialog();
+    }
+}
+
+void molecule::updateeditMoleculeDialog()
+{
+    if (editorUpdateBatchDepth > 0) {
+        editorUpdatePending = true;
+        return;
+    }
+
+    if (QDLeditMolecule) {
         delete BTNhide;
         BTNhide = nullptr;
         QDLeditMolecule_delete();
     }
-    if (scrollArea){
+
+    if (scrollArea) {
         scrollAreaposition = scrollArea->pos();
         delete scrollArea;
         scrollArea = nullptr;
     }
+
     createeditMoleculeDialog();
     emit updatedisplay();
 }

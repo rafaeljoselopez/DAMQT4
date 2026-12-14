@@ -203,7 +203,7 @@ public:
     int getnumcps(int);
     int getznuc(int);
 
-
+    void beginEditorUpdateBatch();
     void changeAllAtomsActive(bool active);
     void changeAtomCoordinatePrecision(int precision);
     void changeAtomCoordinateUnits(bool angstrom);
@@ -213,6 +213,7 @@ public:
     void createeditMoleculeDialog();
     void darken();
     void deselectAllCriticalPoints();
+    void endEditorUpdateBatch();
     void initatomactive(bool);
     void initatomvisible(bool);
     void lighten();
@@ -522,7 +523,11 @@ private slots:
 
 
 private:
+    bool editorUpdatePending = false;
+
+    int editorUpdateBatchDepth = 0;
     int getscalevalueInt(float, int, int, float, float);
+
     double extractContourFromSghName(const std::string& filename);
 
     void updateLabelsEditorControls();

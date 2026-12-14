@@ -6021,11 +6021,15 @@ void glWidget::BTNretrieveSettings_clicked()
                 CHKsettingsrot->isChecked()
             );
 
+            mol->beginEditorUpdateBatch();
+
             if (CHKsettingssurf->isChecked())
                 moleculeLoader.loadSurfaces(mol,section);
 
             if (CHKsettingsgrids->isChecked())
                 moleculeLoader.loadGrids(mol,section);
+
+            mol->endEditorUpdateBatch();
         }
     }
 
