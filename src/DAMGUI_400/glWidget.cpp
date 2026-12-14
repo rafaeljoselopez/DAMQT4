@@ -3682,44 +3682,6 @@ void glWidget::create_save_geometry_layouts(){
 
 //          Save/Retrieve menu
 
-//void glWidget::create_save_retrieve_menu(){
-//    FRMsettings= new QGroupBox(tr("Settings"));
-//    FRMsettings->setVisible(false);
-
-//    BTNsettings = new QPushButton();
-//    BTNsettings->setText(tr("Save/retrieve settings"));
-//    connections << connect(BTNsettings,SIGNAL(clicked(bool)),this,SLOT(BTNsettings_clicked()));
-
-//    BTNsaveSettings = new QPushButton();
-//    BTNsaveSettings->setText(tr("Save"));
-//    connections << connect(BTNsaveSettings, SIGNAL(clicked()), this, SLOT(BTNsaveSettings_clicked()));
-//    BTNretrieveSettings = new QPushButton();
-//    BTNretrieveSettings->setText(tr("Retrieve"));
-//    connections << connect(BTNretrieveSettings, SIGNAL(clicked()), this, SLOT(BTNretrieveSettings_clicked()));
-//    CHKsettingspos = new QCheckBox(tr("Position"));
-//    CHKsettingspos->setChecked(true);
-//    CHKsettingsrot = new QCheckBox(tr("Rotation"));
-//    CHKsettingsrot->setChecked(true);
-//    CHKsettingsbkg = new QCheckBox(tr("Background color"));
-//    CHKsettingsbkg->setChecked(true);
-//    CHKsettingslights = new QCheckBox(tr("Lights"));
-//    CHKsettingslights->setChecked(true);
-//    CHKsettingsballs = new QCheckBox(tr("Balls and sticks"));
-//    CHKsettingsballs->setChecked(true);
-//    CHKsettingsviewport = new QCheckBox(tr("Viewport"));
-//    CHKsettingsviewport->setChecked(true);
-//    CHKsettingsmolecs = new QCheckBox(tr("Molecules"));
-//    CHKsettingsmolecs->setChecked(true);
-//    connections << connect(CHKsettingsmolecs, SIGNAL(stateChanged(int)), this, SLOT(CHKsettingsmolecs_changed()));
-//    CHKsettingssurf = new QCheckBox(tr("Surfaces"));
-//    CHKsettingssurf->setChecked(true);
-//    CHKsettingsgrids = new QCheckBox(tr("Grids"));
-//    CHKsettingsgrids->setChecked(true);
-//    connections << connect(CHKsettingsgrids, SIGNAL(stateChanged(int)), this, SLOT(CHKsettingsgrids_changed()));
-//    CHKsettingsisosurf = new QCheckBox(tr("Isosurfaces"));
-//    CHKsettingsisosurf->setChecked(true);
-//}
-
 void glWidget::create_save_retrieve_menu()
 {
     FRMsettings = new QGroupBox(tr("Settings"));
@@ -3740,41 +3702,60 @@ void glWidget::create_save_retrieve_menu()
     connect(BTNretrieveSettings,&QPushButton::clicked,
             this,&glWidget::BTNretrieveSettings_clicked);
 
-    CHKsettingspos = new QCheckBox(tr("Position"));
-    CHKsettingspos->setChecked(true);
+    // Create a checkbox and synchronize it with its persistent state
+    auto createSettingsCheckBox =
+        [this](const QString &text, bool &checked) -> QCheckBox*
+    {
+        auto *checkBox = new QCheckBox(text);
 
-    CHKsettingsrot = new QCheckBox(tr("Rotation"));
-    CHKsettingsrot->setChecked(true);
+        checkBox->setChecked(checked);
 
-    CHKsettingsbkg = new QCheckBox(tr("Background color"));
-    CHKsettingsbkg->setChecked(true);
+        connect(checkBox,&QCheckBox::toggled,
+                this,[state = &checked](bool value){
+                    *state = value;
+                });
 
-    CHKsettingslights = new QCheckBox(tr("Lights"));
-    CHKsettingslights->setChecked(true);
+        return checkBox;
+    };
 
-    CHKsettingsballs = new QCheckBox(tr("Balls and sticks"));
-    CHKsettingsballs->setChecked(true);
+    CHKsettingspos = createSettingsCheckBox(
+        tr("Position"), settingsSelection.position);
 
-    CHKsettingsviewport = new QCheckBox(tr("Viewport"));
-    CHKsettingsviewport->setChecked(true);
+    CHKsettingsrot = createSettingsCheckBox(
+        tr("Rotation"), settingsSelection.rotation);
 
-    CHKsettingsmolecs = new QCheckBox(tr("Molecules"));
-    CHKsettingsmolecs->setChecked(true);
+    CHKsettingsbkg = createSettingsCheckBox(
+        tr("Background color"), settingsSelection.background);
 
-    connect(CHKsettingsmolecs,&QCheckBox::stateChanged,
+    CHKsettingslights = createSettingsCheckBox(
+        tr("Lights"), settingsSelection.lights);
+
+    CHKsettingsballs = createSettingsCheckBox(
+        tr("Balls and sticks"), settingsSelection.balls);
+
+    CHKsettingsviewport = createSettingsCheckBox(
+        tr("Viewport"), settingsSelection.viewport);
+
+    CHKsettingsmolecs = createSettingsCheckBox(
+        tr("Molecules"), settingsSelection.molecules);
+
+    CHKsettingssurf = createSettingsCheckBox(
+        tr("Surfaces"), settingsSelection.surfaces);
+
+    CHKsettingsgrids = createSettingsCheckBox(
+        tr("Grids"), settingsSelection.grids);
+
+    CHKsettingsisosurf = createSettingsCheckBox(
+        tr("Isosurfaces"), settingsSelection.isosurfaces);
+
+    connect(CHKsettingsmolecs,&QCheckBox::toggled,
             this,&glWidget::CHKsettingsmolecs_changed);
 
-    CHKsettingssurf = new QCheckBox(tr("Surfaces"));
-    CHKsettingssurf->setChecked(true);
-
-    CHKsettingsgrids = new QCheckBox(tr("Grids"));
-    CHKsettingsgrids->setChecked(true);
-
-    connect(CHKsettingsgrids,&QCheckBox::stateChanged,
+    connect(CHKsettingsgrids,&QCheckBox::toggled,
             this,&glWidget::CHKsettingsgrids_changed);
 
-    CHKsettingsisosurf = new QCheckBox(tr("Isosurfaces"));
-    CHKsettingsisosurf->setChecked(true);
+    // Restore dependencies between checkboxes
+    CHKsettingsmolecs_changed();
 }
 
 //          Save/Retrieve layouts
@@ -6884,31 +6865,20 @@ void glWidget::writeMoleculesSettings(SettingsWriter& writer)
 }
 
 void glWidget::CHKsettingsgrids_changed(){
-    if(CHKsettingsgrids->isChecked()){
-        CHKsettingsisosurf->setEnabled(true);
-    }
-    else{
-        CHKsettingsisosurf->setEnabled(false);
-    }
+    CHKsettingsisosurf->setEnabled(
+        CHKsettingsmolecs->isChecked() &&
+        CHKsettingsgrids->isChecked());
 }
 
 void glWidget::CHKsettingsmolecs_changed(){
-    if(CHKsettingsmolecs->isChecked()){
-        CHKsettingspos->setEnabled(true);
-        CHKsettingsrot->setEnabled(true);
-        CHKsettingssurf->setEnabled(true);
-        CHKsettingsgrids->setEnabled(true);
-        if(CHKsettingsgrids->isChecked()){
-            CHKsettingsisosurf->setEnabled(true);
-        }
-    }
-    else{
-        CHKsettingspos->setEnabled(false);
-        CHKsettingsrot->setEnabled(false);
-        CHKsettingssurf->setEnabled(false);
-        CHKsettingsgrids->setEnabled(false);
-        CHKsettingsisosurf->setEnabled(false);
-    }
+    const bool enabled = CHKsettingsmolecs->isChecked();
+
+    CHKsettingspos->setEnabled(enabled);
+    CHKsettingsrot->setEnabled(enabled);
+    CHKsettingssurf->setEnabled(enabled);
+    CHKsettingsgrids->setEnabled(enabled);
+
+    CHKsettingsgrids_changed();
 }
 
 //********************************************************************************

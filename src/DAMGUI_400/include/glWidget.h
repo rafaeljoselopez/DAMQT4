@@ -319,6 +319,22 @@ private:
         Grids
     };
 
+    // Persistent selection of Save/Retrieve options
+    struct SettingsSelection {
+        bool balls = true;
+        bool background = true;
+        bool grids = true;
+        bool isosurfaces = true;
+        bool lights = true;
+        bool molecules = true;
+        bool position = true;
+        bool rotation = true;
+        bool surfaces = true;
+        bool viewport = true;
+    };
+
+    SettingsSelection settingsSelection;
+
     void create_measures();
     void create_window();
     void initpointers();
