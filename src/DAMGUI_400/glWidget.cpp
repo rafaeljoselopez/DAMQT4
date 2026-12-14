@@ -5929,6 +5929,7 @@ void glWidget::BTNretrieveSettings_clicked()
     const bool retrieveRotation = CHKsettingsrot->isChecked();
     const bool retrieveSurfaces = CHKsettingssurf->isChecked();
     const bool retrieveGrids = CHKsettingsgrids->isChecked();
+    const bool retrieveIsosurfaces = CHKsettingsisosurf->isChecked();
     const bool retrieveLights = CHKsettingslights->isChecked();
     const bool retrieveBackground = CHKsettingsbkg->isChecked();
     const bool retrieveBalls = CHKsettingsballs->isChecked();
@@ -6038,7 +6039,7 @@ void glWidget::BTNretrieveSettings_clicked()
                 moleculeLoader.loadSurfaces(mol,section);
 
             if (retrieveGrids)
-                moleculeLoader.loadGrids(mol,section);
+                moleculeLoader.loadGrids(mol,section,retrieveIsosurfaces);
 
             mol->endEditorUpdateBatch();
         }

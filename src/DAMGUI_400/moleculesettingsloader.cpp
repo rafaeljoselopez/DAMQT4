@@ -176,8 +176,9 @@ void MoleculeSettingsLoader::applySurfaceSettings(
 
 
 void MoleculeSettingsLoader::loadGrids(
-        molecule *mol,
-        const QString &section) const
+    molecule *mol,
+    const QString &section,
+    bool retrieveIsosurfaces) const
 {
     if (!mol)
         return;
@@ -206,13 +207,17 @@ void MoleculeSettingsLoader::loadGrids(
 
         applyGridSettings(
             currentGrid,section,i
-        );
+            );
+
+        // Retrieve the grid without creating its isosurfaces if requested
+        if (!retrieveIsosurfaces)
+            continue;
 
         const int isosurfaceCount =
             reader_.intValue(
                 section,
                 QString("nisosurf_%1").arg(i)
-            );
+                );
 
         for (int j = 0; j < isosurfaceCount; j++) {
             currentGrid->addisosurf();
