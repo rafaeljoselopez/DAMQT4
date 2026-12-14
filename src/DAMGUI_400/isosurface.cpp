@@ -790,24 +790,39 @@ void isosurface::BTNsave_clicked()
     }
 }
 
-void isosurface::BTNsurfcolor_clicked(){
-    QColor currcolor = surfcolor;
-    QColor newcolor = QColorDialog::getColor(currcolor, this);
-    if(newcolor.isValid()) {
-        setsurfcolor(newcolor);
-        BTNsurfcolor->setColor(&newcolor);
-    }
-    int r = newcolor.red();
-    int g = newcolor.green();
-    int b = newcolor.blue();
+void isosurface::BTNsurfcolor_clicked()
+{
+    QColor newcolor = QColorDialog::getColor(surfcolor, this);
+
+    if (!newcolor.isValid())
+        return;
+
+    setsurfcolor(newcolor);
+    BTNsurfcolor->setColor(&newcolor);
+
+    const int r = newcolor.red();
+    const int g = newcolor.green();
+    const int b = newcolor.blue();
+
     QString lblstring;
-    if ((r > 210 || b > 0)&& g > 210 ){
-        lblstring = QString("QPushButton { color : rgb(0, 0, 0); background-color : rgb(%1,%2,%3); }").arg(r).arg(g).arg(b);
+
+    if ((r > 210 || b > 0) && g > 210) {
+        lblstring = QString(
+                        "QPushButton { color : rgb(0, 0, 0); "
+                        "background-color : rgb(%1,%2,%3); }"
+                        ).arg(r).arg(g).arg(b);
+    } else {
+        lblstring = QString(
+                        "QPushButton { color : rgb(255, 255, 255); "
+                        "background-color : rgb(%1,%2,%3); }"
+                        ).arg(r).arg(g).arg(b);
     }
-    else{
-        lblstring = QString("QPushButton { color : rgb(255, 255, 255); background-color : rgb(%1,%2,%3); }").arg(r).arg(g).arg(b);
-    }
-    requestSurfaceGeneration();
+
+    // Generate geometry only if it has never been generated successfully
+
+    if (!hasGeneratedGeometry())
+        requestSurfaceGeneration();
+
     emit updatelabelcolor(lblstring);
     emit updatedisplay();
 }
@@ -1627,8 +1642,22 @@ void isosurface::setsolidsurf(bool a)
     }
 }
 
-void isosurface::setsurfcolor(QColor a){
+void isosurface::setsurfcolor(QColor a)
+{
+    if (!a.isValid() || surfcolor == a)
+        return;
+
+    const QVector4D shift(
+        a.redF()   - surfcolor.redF(),
+        a.greenF() - surfcolor.greenF(),
+        a.blueF()  - surfcolor.blueF(),
+        0.0f
+        );
+
     surfcolor = a;
+
+    for (VertexNormalData &vertex : allvertices)
+        vertex.color += shift;
 }
 
 void isosurface::settranslucence(bool a){
