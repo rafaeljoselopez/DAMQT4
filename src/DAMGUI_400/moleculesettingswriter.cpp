@@ -174,7 +174,17 @@ void MoleculeSettingsWriter::writeGrid(
     writer_.writeText(
         QString("gridname_%1").arg(index),
         grd->getfullname()
-    );
+        );
+
+    writer_.writeFloat(
+        QString("maxcontourval_%1").arg(index),
+        grd->getmaxcontourvalue()
+        );
+
+    writer_.writeFloat(
+        QString("mincontourval_%1").arg(index),
+        grd->getmincontourvalue()
+        );
 
     if (!saveIsosurfaces)
         return;
@@ -184,24 +194,14 @@ void MoleculeSettingsWriter::writeGrid(
     writer_.writeInt(
         QString("nisosurf_%1").arg(index),
         numberOfIsosurfaces
-    );
-
-    writer_.writeFloat(
-        QString("maxcontourval_%1").arg(index),
-        grd->getmaxcontourvalue()
-    );
-
-    writer_.writeFloat(
-        QString("mincontourval_%1").arg(index),
-        grd->getmincontourvalue()
-    );
+        );
 
     for (int i = 0; i < numberOfIsosurfaces; ++i) {
         writeIsosurface(
             grd->surfaces.at(i),
             index,
             i
-        );
+            );
     }
 }
 

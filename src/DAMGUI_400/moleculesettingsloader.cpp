@@ -259,16 +259,18 @@ void MoleculeSettingsLoader::applyGridSettings(
     currentGrid->setmaxcontourvalue(
         reader_.floatValue(
             section,
-            QString("maxcontourval_%1").arg(gridIndex)
-        )
-    );
+            QString("maxcontourval_%1").arg(gridIndex),
+            currentGrid->getmaxcontourvalue()
+            )
+        );
 
     currentGrid->setmincontourvalue(
         reader_.floatValue(
             section,
-            QString("mincontourval_%1").arg(gridIndex)
-        )
-    );
+            QString("mincontourval_%1").arg(gridIndex),
+            currentGrid->getmincontourvalue()
+            )
+        );
 
     const QString gridFile = reader_.value(
         section,
