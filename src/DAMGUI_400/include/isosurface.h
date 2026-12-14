@@ -139,12 +139,13 @@ public:
     void markGeometryGenerated();
     void setcompatderiv(bool);
     void setcontourvalue(float);
+    void setfullname(QString);
     void setgridnxyz(int nx, int ny, int nz);
     void setinitialposition(QPoint);
     void setmaxcontourvalue(float);
     void setmincontourvalue(float);
-    void setfullname(QString);
     void setname(QString);
+    void setnormalgrad(bool);
     void setopacity(float);
     void set_ProjectFolder(QString);
     void set_ProjectName(QString);

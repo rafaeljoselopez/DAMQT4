@@ -380,4 +380,14 @@ void MoleculeSettingsLoader::applyIsosurfaceSettings(
             false
             )
     );
+
+    iso->setnormalgrad(
+        reader_.boolValue(
+            section,
+            QString("isosurfnormalgrad_%1_%2")
+                .arg(gridIndex)
+                .arg(isoIndex),
+            false
+            )
+    );
 }

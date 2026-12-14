@@ -893,23 +893,18 @@ void isosurface::CHKbothsigns_changed(bool checked)
 
 void isosurface::CHKnormalgrad_changed()
 {
-    const bool checked = CHKnormalgrad->isChecked();
-
-    if (normalgrad == checked)
-        return;
-
     const bool previousNormalGrad = normalgrad;
 
-    normalgrad = checked;
+    setnormalgrad(CHKnormalgrad->isChecked());
+
+    if (normalgrad == previousNormalGrad)
+        return;
 
     if (!requestSurfaceGeneration()) {
 
         // Restore the previous normal calculation method
 
-        normalgrad = previousNormalGrad;
-
-        const QSignalBlocker blocker(CHKnormalgrad);
-        CHKnormalgrad->setChecked(previousNormalGrad);
+        setnormalgrad(previousNormalGrad);
 
         return;
     }
@@ -1476,10 +1471,6 @@ QColor isosurface::getsurfcolor(){
     return surfcolor;
 }
 
-void isosurface::setcontourvalue(float a){
-    contourvalue = a;
-}
-
 QString isosurface::getfullname(){
     return fullname;
 }
@@ -1617,6 +1608,10 @@ void isosurface::setcompatderiv(bool a){
     compatderiv = a;
 }
 
+void isosurface::setcontourvalue(float a){
+    contourvalue = a;
+}
+
 void isosurface::setfullname(QString a){
     fullname = a;
 }
@@ -1641,6 +1636,15 @@ void isosurface::setmincontourvalue(float a){
 void isosurface::setname(QString a){
     name = a;
     basename = get_basename();
+}
+
+void isosurface::setnormalgrad(bool a){
+    normalgrad = a && compatderiv;
+
+    if (CHKnormalgrad){
+        const QSignalBlocker blocker(CHKnormalgrad);
+        CHKnormalgrad->setChecked(normalgrad);
+    }
 }
 
 void isosurface::setopacity(float a)

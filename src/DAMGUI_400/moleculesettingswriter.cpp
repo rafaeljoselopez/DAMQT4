@@ -224,12 +224,17 @@ void MoleculeSettingsWriter::writeIsosurface(
     writer_.writeBool(
         "isosurfvisible_" + suffix,
         iso->isvisible()
-        );
+    );
 
     writer_.writeBool(
         "isosurfshowgrid_" + suffix,
         iso->getshowgridbound()
-        );
+    );
+
+    writer_.writeBool(
+        "isosurfnormalgrad_" + suffix,
+        iso->getnormalgrad()
+    );
 
     writer_.writeFloat(
         "contourval_" + suffix,
