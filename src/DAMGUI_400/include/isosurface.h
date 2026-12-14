@@ -148,6 +148,7 @@ public:
     void setopacity(float);
     void set_ProjectFolder(QString);
     void set_ProjectName(QString);
+    void setshowgridbound(bool);
     void setsolidsurf(bool);
     void setsurfcolor(QColor);
     void settranslucence(bool);

@@ -918,10 +918,8 @@ void isosurface::CHKnormalgrad_changed()
 }
 
 void isosurface::CHKshowgrid_changed(){
-    if (CHKshowgrid->isChecked())
-        showgridbound = true;
-    else
-        showgridbound = false;
+    setshowgridbound(CHKshowgrid->isChecked());
+
     emit updatedisplay();
 }
 
@@ -1674,6 +1672,15 @@ void isosurface::set_ProjectFolder(QString name){
 
 void isosurface::set_ProjectName(QString name){
     ProjectName = name;
+}
+
+void isosurface::setshowgridbound(bool a){
+    showgridbound = a;
+
+    if (CHKshowgrid){
+        const QSignalBlocker blocker(CHKshowgrid);
+        CHKshowgrid->setChecked(showgridbound);
+    }
 }
 
 void isosurface::setsolidsurf(bool a)

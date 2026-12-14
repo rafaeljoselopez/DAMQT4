@@ -360,4 +360,24 @@ void MoleculeSettingsLoader::applyIsosurfaceSettings(
             surfaceColor)) {
         iso->setsurfcolor(surfaceColor);
     }
+
+    iso->setvisible(
+        reader_.boolValue(
+            section,
+            QString("isosurfvisible_%1_%2")
+                .arg(gridIndex)
+                .arg(isoIndex),
+            true
+            )
+        );
+
+    iso->setshowgridbound(
+        reader_.boolValue(
+            section,
+            QString("isosurfshowgrid_%1_%2")
+                .arg(gridIndex)
+                .arg(isoIndex),
+            false
+            )
+    );
 }

@@ -221,6 +221,16 @@ void MoleculeSettingsWriter::writeIsosurface(
     const QString suffix =
         QString("%1_%2").arg(gridIndex).arg(isoIndex);
 
+    writer_.writeBool(
+        "isosurfvisible_" + suffix,
+        iso->isvisible()
+        );
+
+    writer_.writeBool(
+        "isosurfshowgrid_" + suffix,
+        iso->getshowgridbound()
+        );
+
     writer_.writeFloat(
         "contourval_" + suffix,
         iso->getcontourvalue()
