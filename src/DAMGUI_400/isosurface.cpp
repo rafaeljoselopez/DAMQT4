@@ -1303,6 +1303,9 @@ void isosurface::TXTcontourvalue_changed()
 
 void isosurface::updateContourControls()
 {
+    // The editor controls may not have been created yet.
+    if (!TXTcontourvalue || !SLDcontourvalue || !myDoubleValidator)
+        return;
 
     qDebug() << "CONTOUR CONTROLS UPDATE"
              << this
@@ -1785,6 +1788,37 @@ void isosurface::setBothSigns(bool enabled)
     bothsigns = enabled;
 }
 
+
+bool isosurface::getSingleSignNegative() const
+{
+    return bothsigns
+               ? singleSignNegative
+               : contourvalue < 0.0f;
+}
+
+
+void isosurface::restoreContourState(
+    float contour,
+    bool bothSigns,
+    bool negativeSingleSign)
+{
+    setBothSigns(bothSigns);
+
+    if (bothsigns) {
+        singleSignNegative = negativeSingleSign;
+        setcontourvalue(qAbs(contour));
+    } else {
+        setcontourvalue(contour);
+        singleSignNegative = contourvalue < 0.0f;
+    }
+
+    if (CHKbothsigns) {
+        const QSignalBlocker blocker(CHKbothsigns);
+        CHKbothsigns->setChecked(bothsigns);
+    }
+
+    updateContourControls();
+}
 
 QColor isosurface::getOppositeColor() const
 {

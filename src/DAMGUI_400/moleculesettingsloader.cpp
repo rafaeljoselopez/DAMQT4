@@ -313,14 +313,37 @@ void MoleculeSettingsLoader::applyIsosurfaceSettings(
     if (!iso)
         return;
 
-    iso->setcontourvalue(
+    const float savedContour =
         reader_.floatValue(
             section,
             QString("contourval_%1_%2")
                 .arg(gridIndex)
                 .arg(isoIndex)
-        )
-    );
+            );
+
+    const bool savedBothSigns =
+        reader_.boolValue(
+            section,
+            QString("isosurfbothsigns_%1_%2")
+                .arg(gridIndex)
+                .arg(isoIndex),
+            false
+            );
+
+    const bool savedSingleSignNegative =
+        reader_.boolValue(
+            section,
+            QString("isosurfsinglesignnegative_%1_%2")
+                .arg(gridIndex)
+                .arg(isoIndex),
+            savedContour < 0.0f
+            );
+
+    iso->restoreContourState(
+        savedContour,
+        savedBothSigns,
+        savedSingleSignNegative
+        );
 
     iso->setsolidsurf(
         reader_.boolValue(

@@ -95,15 +95,14 @@ public:
     const QVector<VertexNormalData> &oppositeVertices() const;
     const QVector<GLuint> &oppositeIndices() const;
 
-    bool getBothSigns() const;
-    void setBothSigns(bool enabled);
-
     QColor getOppositeColor() const;
     void setOppositeColor(const QColor &color);
 
     bool isvisible();
+    bool getBothSigns() const;
     bool getnormalgrad();
     bool getshowgridbound();
+    bool getSingleSignNegative() const;
     bool gettranslucence();
     bool getsolidsurf();
     bool hasGeneratedGeometry() const;
@@ -137,6 +136,12 @@ public:
 
     void generategridbounds(const float *);
     void markGeometryGenerated();
+    void restoreContourState(
+        float contour,
+        bool bothSigns,
+        bool negativeSingleSign
+    );
+    void setBothSigns(bool enabled);
     void setcompatderiv(bool);
     void setcontourvalue(float);
     void setfullname(QString);
