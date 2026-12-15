@@ -71,7 +71,7 @@ void MoleculeSettingsWriter::writeMolecule(
         );
     }
 
-    writer_.writeFloat(
+    writer_.writeInt(
         "vshift",
         mol->getlabelsvshift()
     );
