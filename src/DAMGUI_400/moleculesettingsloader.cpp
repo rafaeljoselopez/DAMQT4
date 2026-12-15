@@ -279,28 +279,6 @@ void MoleculeSettingsLoader::applyGridSettings(
             currentGrid->getmincontourvalue()
             )
         );
-
-    const QString gridFile = reader_.value(
-        section,
-        QString("gridname_%1").arg(gridIndex)
-    );
-
-    if (gridFile.isEmpty())
-        return;
-
-    const QFileInfo gridInfo(gridFile);
-
-    currentGrid->set_ProjectFolder(
-        gridInfo.absolutePath()
-    );
-
-    QString projectName = gridInfo.fileName();
-
-    projectName.remove("-deform");
-    projectName.remove("-d.plt");
-    projectName.remove("v-plt");
-
-    currentGrid->set_ProjectName(projectName);
 }
 
 
