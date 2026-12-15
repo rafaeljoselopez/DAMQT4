@@ -244,12 +244,22 @@ void MoleculeSettingsWriter::writeIsosurface(
     writer_.writeBool(
         "isosurfbothsigns_" + suffix,
         iso->getBothSigns()
-        );
+    );
 
     writer_.writeBool(
         "isosurfsinglesignnegative_" + suffix,
         iso->getSingleSignNegative()
-        );
+    );
+
+    writer_.writeBool(
+        "isosurflogarithmicscale_" + suffix,
+        iso->getLogarithmicScale()
+    );
+
+    writer_.writeInt(
+        "isosurflogdlt_" + suffix,
+        iso->getLogdlt()
+    );
 
     writer_.writeBool(
         "isosurfsolid_" + suffix,

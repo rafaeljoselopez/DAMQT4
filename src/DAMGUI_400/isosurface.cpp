@@ -26,11 +26,13 @@
 //	Last version: April 2018
 //
 #include <QtCore/qmath.h>
-#include <QDialog>
-#include <QDir>
+
+#include <QButtonGroup>
 #include <QCheckBox>
 #include <QColorDialog>
 #include <QCoreApplication>
+#include <QDialog>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QFileDialog>
@@ -90,15 +92,18 @@ togglingGroupBox *isosurface::editisosurface(){
 
     connect(TXTcontourvalue, &LineEdit::textchanged,
             this, &isosurface::TXTcontourvalue_changed);
-
     if (!LBLscale)
         LBLscale = new QLabel(tr("Scale")+":");
 
-    if (!RBTscalelog)
+    if (!RBTscalelog && !RBTscalelin) {
         RBTscalelog = new QRadioButton(tr("Logarithmic"));
-
-    if (!RBTscalelin)
         RBTscalelin = new QRadioButton(tr("Linear"));
+
+        auto *scaleGroup = new QButtonGroup(FRMisosurface);
+        scaleGroup->setExclusive(true);
+        scaleGroup->addButton(RBTscalelog);
+        scaleGroup->addButton(RBTscalelin);
+    }
 
     RBTscalelog->setChecked(logarithmicScale);
     RBTscalelin->setChecked(!logarithmicScale);
@@ -1796,6 +1801,45 @@ bool isosurface::getSingleSignNegative() const
                : contourvalue < 0.0f;
 }
 
+bool isosurface::getLogarithmicScale() const
+{
+    return logarithmicScale;
+}
+
+
+int isosurface::getLogdlt() const
+{
+    return logdlt;
+}
+
+
+void isosurface::restoreContourScale(
+    bool logarithmic,
+    int sensitivity)
+{
+    logarithmicScale = logarithmic;
+    logdlt = qBound(1, sensitivity, 3);
+
+    if (RBTscalelog && RBTscalelin) {
+        const QSignalBlocker logBlocker(RBTscalelog);
+        const QSignalBlocker linBlocker(RBTscalelin);
+
+        RBTscalelog->setChecked(logarithmicScale);
+        RBTscalelin->setChecked(!logarithmicScale);
+    }
+
+    if (SPBsensitive) {
+        const QSignalBlocker blocker(SPBsensitive);
+
+        SPBsensitive->setValue(logdlt);
+        SPBsensitive->setVisible(logarithmicScale);
+    }
+
+    if (LBLsensitive)
+        LBLsensitive->setVisible(logarithmicScale);
+
+    updateContourControls();
+}
 
 void isosurface::restoreContourState(
     float contour,

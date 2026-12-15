@@ -100,6 +100,7 @@ public:
 
     bool isvisible();
     bool getBothSigns() const;
+    bool getLogarithmicScale() const;
     bool getnormalgrad();
     bool getshowgridbound();
     bool getSingleSignNegative() const;
@@ -108,6 +109,7 @@ public:
     bool hasGeneratedGeometry() const;
     bool saveToFile(const QString &filename) const;
 
+    int getLogdlt() const;
     int getscalevalueInt(float, int, int, float, float, bool);
 
     float getcontourvalue();
@@ -136,6 +138,7 @@ public:
 
     void generategridbounds(const float *);
     void markGeometryGenerated();
+    void restoreContourScale(bool logarithmic, int sensitivity);
     void restoreContourState(
         float contour,
         bool bothSigns,
