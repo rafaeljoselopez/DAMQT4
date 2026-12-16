@@ -6091,22 +6091,29 @@ void glWidget::BTNretrieveSettings_clicked()
     }
 
     if (retrieveViewport) {
-        const float savedFov =
-            reader.floatValue("V3DVIEWPORT","fov");
+        const double savedFov =
+            reader.doubleValue("V3DVIEWPORT","fov");
 
-        const float savedNear =
-            reader.floatValue("V3DVIEWPORT","zNear");
+        const double savedNear =
+            reader.doubleValue("V3DVIEWPORT","zNear");
 
-        const float savedFar =
-            reader.floatValue("V3DVIEWPORT","zFar");
+        const double savedFar =
+            reader.doubleValue("V3DVIEWPORT","zFar");
 
-        if (savedFov >= 10.0f && savedFov <= 170.0f)
-            fov = savedFov;
+        if (savedFov >= 10.0 && savedFov <= 170.0)
+            fov = qRound(savedFov);
 
-        if (savedNear > 0.0f && savedFar > savedNear
-            && savedFar <= 1000.0f) {
-            zNear = savedNear;
-            zFar = savedFar;
+        if (savedNear > 0.0 && savedFar > savedNear
+            && savedFar <= 1000.0) {
+
+            const int nearMilli = qRound(savedNear * 1000.0);
+            const int farMilli = qRound(savedFar * 1000.0);
+
+            if (nearMilli >= 1 && farMilli >= 2
+                && farMilli > nearMilli) {
+                zNear = nearMilli / 1000.0;
+                zFar = farMilli / 1000.0;
+            }
         }
 
         updateviewport();
