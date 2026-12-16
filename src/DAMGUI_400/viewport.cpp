@@ -45,8 +45,8 @@ viewport::viewport(QWidget *parent) : QWidget()
     connections << connect(SPBfov,SIGNAL(valueChanged(double)),this,SLOT(viewport_changed()));
 
     SPBzfar=new DoubleSpinBox();
-    SPBzfar->setRange(1.e-3,1.e3);
-    SPBzfar->setDecimals(2);
+    SPBzfar->setDecimals(3);
+    SPBzfar->setRange(0.002, 1000.0);
     SPBzfar->setSingleStep(1.);
     SPBzfar->setValue(ZFAR);
     SPBzfar->setMinimumWidth(70);
@@ -54,8 +54,8 @@ viewport::viewport(QWidget *parent) : QWidget()
     connections << connect(SPBzfar,SIGNAL(valueChanged(double)),this,SLOT(SPBzfar_changed()));
 
     SPBznear=new DoubleSpinBox();
-    SPBznear->setRange(1.e-3,1.e3);
     SPBznear->setDecimals(3);
+    SPBznear->setRange(0.001, 1000.0);
     SPBznear->setSingleStep(1.);
     SPBznear->setValue(ZNEAR);
     SPBznear->setMinimumWidth(70);
@@ -142,9 +142,9 @@ void viewport::setViewportParameters(double angle,
     const QSignalBlocker blockerFar(SPBzfar);
 
     SPBfov->setValue(angle);
-
     SPBzfar->setValue(farPlane);
-    SPBznear->setMaximum(SPBzfar->value());
+
+    SPBznear->setMaximum(SPBzfar->value() - 0.001);
     SPBznear->setValue(nearPlane);
 }
 
