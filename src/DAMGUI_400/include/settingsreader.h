@@ -26,6 +26,10 @@ public:
                      const QString &key,
                      float defaultValue = 0.0f) const;
 
+    double doubleValue(const QString &section,
+                       const QString &key,
+                       double defaultValue = 0.0) const;
+
     bool boolValue(const QString &section,
                    const QString &key,
                    bool defaultValue = false) const;

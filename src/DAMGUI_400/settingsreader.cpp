@@ -43,6 +43,15 @@ float SettingsReader::floatValue(const QString &section,
     return ok ? result : defaultValue;
 }
 
+double SettingsReader::doubleValue(const QString &section,
+                                   const QString &key,
+                                   double defaultValue) const
+{
+    bool ok = false;
+    const double result = value(section,key).toDouble(&ok);
+
+    return ok ? result : defaultValue;
+}
 
 bool SettingsReader::boolValue(const QString &section,
                                const QString &key,
