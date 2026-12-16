@@ -156,16 +156,18 @@ void viewport::setznear(double a){
     SPBznear->setValue(a);
 }
 
-void viewport::viewport_changed(){
+void viewport::viewport_changed()
+{
+    if (SPBznear && SPBzfar) {
+        const QSignalBlocker blockerNear(SPBznear);
+
+        SPBznear->setMaximum(SPBzfar->value() - 0.001);
+    }
+
     emit viewportchanged();
 }
 
-void viewport::SPBzfar_changed(){
-    if (SPBznear){
-        if (SPBzfar->value() <= SPBznear->value()){
-            SPBznear->setValue(SPBzfar->value() - 0.01);
-        }
-         SPBznear->setMaximum(SPBzfar->value());
-    }
+void viewport::SPBzfar_changed()
+{
     viewport_changed();
 }
