@@ -6100,14 +6100,14 @@ void glWidget::BTNretrieveSettings_clicked()
         const float savedFar =
             reader.floatValue("V3DVIEWPORT","zFar");
 
-        if (savedFov > 0.0f)
+        if (savedFov >= 10.0f && savedFov <= 170.0f)
             fov = savedFov;
 
-        if (savedNear > 0.0f)
+        if (savedNear > 0.0f && savedFar > savedNear
+            && savedFar <= 1000.0f) {
             zNear = savedNear;
-
-        if (savedFar > zNear)
             zFar = savedFar;
+        }
 
         updateviewport();
     }
