@@ -50,7 +50,8 @@ translations::translations(QWidget *parent) : QWidget()
     RBTbohr = new QRadioButton(tr("bohr"));
     RBTbohr->setChecked(true);
     RBTangstrom->setChecked(false);
-    connections << connect(RBTbohr, SIGNAL(toggled(bool)),this,SLOT(RBTbohr_changed()));
+    connections << connect(RBTbohr, &QRadioButton::toggled,
+                           this, &translations::RBTbohr_changed);
 
     SPBtras_x = new DoubleSpinBox();
     SPBtras_x->setDecimals(2);
@@ -58,7 +59,9 @@ translations::translations(QWidget *parent) : QWidget()
     SPBtras_x->setRange(-1000,1000);
     SPBtras_x->setValue(translation.x());
     SPBtras_x->setEnabled(true);
-    connections << connect(SPBtras_x,SIGNAL(valueChanged(double)),this,SLOT(translation_changed()));
+    connections << connect(SPBtras_x,
+                           QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+                           this, &translations::translation_changed);
 
     SPBtras_y = new DoubleSpinBox();
     SPBtras_y->setDecimals(2);
@@ -66,7 +69,9 @@ translations::translations(QWidget *parent) : QWidget()
     SPBtras_y->setRange(-1000,1000);
     SPBtras_y->setValue(translation.y());
     SPBtras_y->setEnabled(true);
-    connections << connect(SPBtras_y,SIGNAL(valueChanged(double)),this,SLOT(translation_changed()));
+    connections << connect(SPBtras_y,
+                           QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+                           this, &translations::translation_changed);
 
     SPBtras_z=new DoubleSpinBox();
     SPBtras_z->setDecimals(2);
@@ -74,16 +79,22 @@ translations::translations(QWidget *parent) : QWidget()
     SPBtras_z->setRange(-1000,1000);
     SPBtras_z->setValue(translation.z());
     SPBtras_z->setEnabled(true);
-    connections << connect(SPBtras_z,SIGNAL(valueChanged(double)),this,SLOT(translation_changed()));
+    connections << connect(SPBtras_z,
+                           QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+                           this, &translations::translation_changed);
 
     BTNapplytrans = new QPushButton();
     BTNapplytrans->setText(tr("Apply"));
-    connections << connect(BTNapplytrans,SIGNAL(clicked()),this,SLOT(translation_changed()));
-    connections << connect(BTNapplytrans,SIGNAL(clicked()),this,SLOT(SPBstepwheel_changed()));
+    connections << connect(BTNapplytrans, &QPushButton::clicked,
+                           this, &translations::translation_changed);
+
+    connections << connect(BTNapplytrans, &QPushButton::clicked,
+                           this, &translations::SPBstepwheel_changed);
 
     BTNresetrans = new QPushButton();
     BTNresetrans->setText(tr("Reset"));
-    connections << connect(BTNresetrans,SIGNAL(clicked()),this,SLOT(reset_translation()));
+    connections << connect(BTNresetrans, &QPushButton::clicked,
+                           this, &translations::reset_translation);
 
     SPBstepwheel = new DoubleSpinBox();
     SPBstepwheel->setDecimals(2);
@@ -91,7 +102,9 @@ translations::translations(QWidget *parent) : QWidget()
     SPBstepwheel->setRange(0,100);
     SPBstepwheel->setValue(0.1);
     SPBstepwheel->setEnabled(true);
-    connections << connect(SPBstepwheel,SIGNAL(valueChanged(double)),this,SLOT(SPBstepwheel_changed()));
+    connections << connect(SPBstepwheel,
+                           QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+                           this, &translations::SPBstepwheel_changed);
 
     create_translation_layouts();   // Translation layouts
 }
