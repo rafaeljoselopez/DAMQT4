@@ -260,8 +260,13 @@ void rotations::setrotationButtons(QQuaternion rotation){
     const QSignalBlocker blockerZ(SPBrot_z);
     const QSignalBlocker blockerAngle(SPBrot_angle);
 
-    SPBrot_x->setValue(rotation.x());
-    SPBrot_y->setValue(rotation.y());
-    SPBrot_z->setValue(rotation.z());
-    SPBrot_angle->setValue(360. * qAcos(rotation.scalar()) / M_PI);
+    QVector3D axis;
+    float angle = 0.0f;
+
+    rotation.getAxisAndAngle(&axis, &angle);
+
+    SPBrot_x->setValue(axis.x());
+    SPBrot_y->setValue(axis.y());
+    SPBrot_z->setValue(axis.z());
+    SPBrot_angle->setValue(angle);
 }
