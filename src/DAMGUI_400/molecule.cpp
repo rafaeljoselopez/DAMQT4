@@ -3860,7 +3860,6 @@ void molecule::translation_changed()
 
 void molecule::SPBstepwheel_changed(){
     setstepwheel(SPBstepwheel->value());
-    stepwheel = SPBstepwheel->value();
     emit updatedisplay();
 }
 
