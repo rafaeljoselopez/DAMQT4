@@ -25,12 +25,13 @@
 //
 //	Last version: May 2021
 //
+#include <QCloseEvent>
+#include <QColorDialog>
 #include <QFontDialog>
 #include <QLabel>
 #include <QPoint>
+#include <QSignalBlocker>
 #include <QVBoxLayout>
-#include <QCloseEvent>
-#include <QColorDialog>
 
 #include "rotations.h"
 
@@ -240,14 +241,25 @@ void rotations::create_rotation_layouts(){
 }
 
 void rotations::reset_rotation(){
+    const QSignalBlocker blockerX(SPBrot_x);
+    const QSignalBlocker blockerY(SPBrot_y);
+    const QSignalBlocker blockerZ(SPBrot_z);
+    const QSignalBlocker blockerAngle(SPBrot_angle);
+
     SPBrot_x->setValue(0);
     SPBrot_y->setValue(0);
     SPBrot_z->setValue(0);
     SPBrot_angle->setValue(0);
+
     emit rotation_changed();
 }
 
 void rotations::setrotationButtons(QQuaternion rotation){
+    const QSignalBlocker blockerX(SPBrot_x);
+    const QSignalBlocker blockerY(SPBrot_y);
+    const QSignalBlocker blockerZ(SPBrot_z);
+    const QSignalBlocker blockerAngle(SPBrot_angle);
+
     SPBrot_x->setValue(rotation.x());
     SPBrot_y->setValue(rotation.y());
     SPBrot_z->setValue(rotation.z());
