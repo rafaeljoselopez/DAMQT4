@@ -56,7 +56,8 @@ rotations::rotations(QWidget *parent) : QWidget()
     SPBrot_x->setRange(-1.,1.);
     SPBrot_x->setValue(0);
     SPBrot_x->setEnabled(true);
-    connections << connect(SPBrot_x, &DoubleSpinBox::valueChanged,
+    connections << connect(SPBrot_x,
+                           QOverload<double>::of(&QDoubleSpinBox::valueChanged),
                            this, &rotations::rotation_changed);
 
     SPBrot_y=new DoubleSpinBox();
@@ -65,7 +66,8 @@ rotations::rotations(QWidget *parent) : QWidget()
     SPBrot_y->setRange(-1.,1.);
     SPBrot_y->setValue(0);
     SPBrot_y->setEnabled(true);
-    connections << connect(SPBrot_y, &DoubleSpinBox::valueChanged,
+    connections << connect(SPBrot_y,
+                           QOverload<double>::of(&QDoubleSpinBox::valueChanged),
                            this, &rotations::rotation_changed);
 
     SPBrot_z=new DoubleSpinBox();
@@ -74,8 +76,9 @@ rotations::rotations(QWidget *parent) : QWidget()
     SPBrot_z->setRange(-1.,1.);
     SPBrot_z->setValue(0);
     SPBrot_z->setEnabled(true);
-    connections << connect(SPBrot_z, &DoubleSpinBox::valueChanged,
-                            this, &rotations::rotation_changed);
+    connections << connect(SPBrot_z,
+                           QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+                           this, &rotations::rotation_changed);
 
     SPBrot_angle=new DoubleSpinBox();
     SPBrot_angle->setDecimals(1);
@@ -83,7 +86,8 @@ rotations::rotations(QWidget *parent) : QWidget()
     SPBrot_angle->setRange(0,360);
     SPBrot_angle->setValue(0);
     SPBrot_angle->setEnabled(true);
-    connections << connect(SPBrot_angle, &DoubleSpinBox::valueChanged,
+    connections << connect(SPBrot_angle,
+                           QOverload<double>::of(&QDoubleSpinBox::valueChanged),
                            this, &rotations::rotation_changed);
 
     BTNapplyrot = new QPushButton();
