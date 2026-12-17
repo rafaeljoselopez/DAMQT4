@@ -83,14 +83,6 @@ translations::translations(QWidget *parent) : QWidget()
                            QOverload<double>::of(&QDoubleSpinBox::valueChanged),
                            this, &translations::translation_changed);
 
-    BTNapplytrans = new QPushButton();
-    BTNapplytrans->setText(tr("Apply"));
-    connections << connect(BTNapplytrans, &QPushButton::clicked,
-                           this, &translations::translation_changed);
-
-    connections << connect(BTNapplytrans, &QPushButton::clicked,
-                           this, &translations::SPBstepwheel_changed);
-
     BTNresetrans = new QPushButton();
     BTNresetrans->setText(tr("Reset"));
     connections << connect(BTNresetrans, &QPushButton::clicked,
@@ -150,7 +142,6 @@ void translations::create_translation_layouts(){
     QHBoxLayout *layout11 = new QHBoxLayout();
     layout11->addStretch();
     layout11->addWidget(BTNresetrans);
-    layout11->addWidget(BTNapplytrans);
     layout11->addStretch();
 
     QVBoxLayout *layout12 = new QVBoxLayout(FRMtranslation);

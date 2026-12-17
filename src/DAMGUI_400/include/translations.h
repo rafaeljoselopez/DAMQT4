@@ -87,7 +87,6 @@ private:
     DoubleSpinBox *SPBtras_y;            // y component of translation vector
     DoubleSpinBox *SPBtras_z;            // z component of translation vector
 
-    QPushButton *BTNapplytrans;
     QPushButton *BTNresetrans;
 
     QGroupBox *FRMtranslation;
