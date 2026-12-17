@@ -5106,18 +5106,8 @@ void molecule::makeAxesCylinder(int slices, int stacks){
 
 
 void molecule::RBTbohr_changed(){
-    if (RBTbohr->isChecked()){
-        angstrom = false;
-        SPBtras_x->setValue(translation.x());
-        SPBtras_y->setValue(translation.y());
-        SPBtras_z->setValue(translation.z());
-    }
-    else{
-        angstrom = true;
-        SPBtras_x->setValue(translation.x()*BOHR_TO_ANGSTROM);
-        SPBtras_y->setValue(translation.y()*BOHR_TO_ANGSTROM);
-        SPBtras_z->setValue(translation.z()*BOHR_TO_ANGSTROM);
-    }
+    angstrom = !RBTbohr->isChecked();
+    settranslationButtons();
 }
 
 void molecule::deselectAllCriticalPoints()
