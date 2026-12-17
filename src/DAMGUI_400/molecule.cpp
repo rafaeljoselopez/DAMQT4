@@ -5787,6 +5787,7 @@ void molecule::set_ProjectName(QString name){
 
 void molecule::setrotation(QQuaternion a){
     rotation = a;
+    setrotationButtons();
 }
 
 void molecule::setrotationAxis(QVector3D a){

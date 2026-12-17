@@ -787,8 +787,6 @@ void glWindow::paintGL()
 
             v_list->append(v_matrix);
 
-            molecules->at(i)->setrotationButtons();
-
             // Model-view transformation
             QMatrix4x4 mv_matrix;
             mv_matrix = v_matrix * m_matrix;
@@ -1007,8 +1005,6 @@ void glWindow::paintGLbuff(QSize size)
             v_matrix.rotate(getrotation());
             v_matrix.translate(molecules->at(i)->gettranslation());
             v_matrix.rotate(molecules->at(i)->getrotation());
-
-            molecules->at(i)->setrotationButtons();
 
             // Model-view transformation
             QMatrix4x4 mv_matrix;
