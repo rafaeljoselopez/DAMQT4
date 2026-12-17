@@ -652,12 +652,6 @@ void molecule::create_translation_widgets_and_layouts(){
     connect(SPBtras_z, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this, &molecule::translation_changed);
 
-    QPushButton *BTNapplytrans = new QPushButton();
-    BTNapplytrans->setText(tr("Apply"));
-
-    connect(BTNapplytrans, &QPushButton::clicked,
-            this, &molecule::translation_changed);
-
     QPushButton *BTNresetrans = new QPushButton();
     BTNresetrans->setText(tr("Reset"));
 
@@ -676,9 +670,6 @@ void molecule::create_translation_widgets_and_layouts(){
             this, &molecule::SPBstepwheel_changed);
 
     connect(SPBstepwheel, &QDoubleSpinBox::textChanged,
-            this, &molecule::SPBstepwheel_changed);
-
-    connect(BTNapplytrans, &QPushButton::clicked,
             this, &molecule::SPBstepwheel_changed);
 
     QHBoxLayout *layout8 = new QHBoxLayout(FRMtranslationunits);
@@ -704,7 +695,6 @@ void molecule::create_translation_widgets_and_layouts(){
     QHBoxLayout *layout11 = new QHBoxLayout();
     layout11->addStretch();
     layout11->addWidget(BTNresetrans);
-    layout11->addWidget(BTNapplytrans);
     layout11->addStretch();
 
     QVBoxLayout *layout12 = new QVBoxLayout(FRMtranslation);
