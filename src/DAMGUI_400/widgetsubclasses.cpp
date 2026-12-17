@@ -10,6 +10,7 @@
 //  Universidad Autonoma de Madrid, November 2025
 
 #include "widgetsubclasses.h"
+#include <QLocale>
 #include <QSettings>
 #include <QDebug>
 
@@ -40,6 +41,38 @@ void DoubleSpinBox::keyPressEvent(QKeyEvent *event)
     else {      // If other key is pressed, QDoubleSpinBox processes it as usual
         QDoubleSpinBox::keyPressEvent( event );
     }
+}
+
+DoubleSpinBox::DoubleSpinBox()
+{
+    QLocale numericLocale = QLocale::c();
+
+    numericLocale.setNumberOptions(
+        numericLocale.numberOptions()
+        | QLocale::RejectGroupSeparator
+        | QLocale::OmitGroupSeparator
+        );
+
+    setLocale(numericLocale);
+}
+
+QValidator::State DoubleSpinBox::validate(QString &input,
+                                          int &pos) const
+{
+    QString normalized = input;
+
+    normalized.replace(QLatin1Char(','), QLatin1Char('.'));
+
+    if (normalized.count(QLatin1Char('.')) > 1)
+        return QValidator::Invalid;
+
+    const QValidator::State state =
+        QDoubleSpinBox::validate(normalized, pos);
+
+    if (state != QValidator::Invalid)
+        input = normalized;
+
+    return state;
 }
 
 // Function for SpinBox

@@ -54,7 +54,12 @@ class DoubleSpinBox : public QDoubleSpinBox
 {
     Q_OBJECT
 public:
+    DoubleSpinBox();
     void keyPressEvent(QKeyEvent *event);
+
+    QValidator::State validate(QString &input,
+                               int &pos) const override;
+
 signals:
     void valueChanged(double);
 };
