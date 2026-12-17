@@ -662,9 +662,6 @@ void molecule::create_translation_widgets_and_layouts(){
     connect(SPBstepwheel, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this, &molecule::SPBstepwheel_changed);
 
-    connect(SPBstepwheel, &QDoubleSpinBox::textChanged,
-            this, &molecule::SPBstepwheel_changed);
-
     QHBoxLayout *layout8 = new QHBoxLayout(FRMtranslationunits);
     layout8->addWidget(RBTbohr);
     layout8->addWidget(RBTangstrom);
