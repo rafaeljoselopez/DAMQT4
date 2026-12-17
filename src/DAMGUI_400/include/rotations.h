@@ -110,7 +110,6 @@ private:
     QList<QMetaObject::Connection> connections;
 
     QPushButton *BTNanimation;
-    QPushButton *BTNapplyrot;
     QPushButton *BTNrecord;
     QPushButton *BTNresetrot;
 

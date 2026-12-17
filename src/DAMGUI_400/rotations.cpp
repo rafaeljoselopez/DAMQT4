@@ -90,11 +90,6 @@ rotations::rotations(QWidget *parent) : QWidget()
                            QOverload<double>::of(&QDoubleSpinBox::valueChanged),
                            this, &rotations::rotation_changed);
 
-    BTNapplyrot = new QPushButton();
-    BTNapplyrot->setText(tr("Apply"));
-    connections << connect(BTNapplyrot, &QPushButton::clicked,
-                           this, &rotations::rotation_changed);
-
     BTNresetrot = new QPushButton();
     BTNresetrot->setText(tr("Reset"));
     connections << connect(BTNresetrot, &QPushButton::clicked,
@@ -228,7 +223,6 @@ void rotations::create_rotation_layouts(){
     QHBoxLayout *layout7 = new QHBoxLayout();
     layout7->addStretch();
     layout7->addWidget(BTNresetrot);
-    layout7->addWidget(BTNapplyrot);
     layout7->addStretch();
 
     QGridLayout *layout7b = new QGridLayout();
