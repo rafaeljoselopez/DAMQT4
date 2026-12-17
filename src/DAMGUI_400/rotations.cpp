@@ -56,7 +56,8 @@ rotations::rotations(QWidget *parent) : QWidget()
     SPBrot_x->setRange(-1.,1.);
     SPBrot_x->setValue(0);
     SPBrot_x->setEnabled(true);
-    connections << connect(SPBrot_x,SIGNAL(valueChanged(double)),this,SIGNAL(rotation_changed()));
+    connections << connect(SPBrot_x, &DoubleSpinBox::valueChanged,
+                           this, &rotations::rotation_changed);
 
     SPBrot_y=new DoubleSpinBox();
     SPBrot_y->setDecimals(3);
@@ -64,7 +65,8 @@ rotations::rotations(QWidget *parent) : QWidget()
     SPBrot_y->setRange(-1.,1.);
     SPBrot_y->setValue(0);
     SPBrot_y->setEnabled(true);
-    connections << connect(SPBrot_y,SIGNAL(valueChanged(double)),this,SIGNAL(rotation_changed()));
+    connections << connect(SPBrot_y, &DoubleSpinBox::valueChanged,
+                           this, &rotations::rotation_changed);
 
     SPBrot_z=new DoubleSpinBox();
     SPBrot_z->setDecimals(3);
@@ -72,52 +74,59 @@ rotations::rotations(QWidget *parent) : QWidget()
     SPBrot_z->setRange(-1.,1.);
     SPBrot_z->setValue(0);
     SPBrot_z->setEnabled(true);
-    connections << connect(SPBrot_z,SIGNAL(valueChanged(double)),this,SIGNAL(rotation_changed()));
+    connections << connect(SPBrot_z, &DoubleSpinBox::valueChanged,
+                            this, &rotations::rotation_changed);
 
     SPBrot_angle=new DoubleSpinBox();
     SPBrot_angle->setDecimals(1);
     SPBrot_angle->setSingleStep(5);
     SPBrot_angle->setRange(0,360);
     SPBrot_angle->setValue(0);
-//    SPBrot_angle->setValue(360. * qAcos(rotation.scalar()) / pi);
     SPBrot_angle->setEnabled(true);
-    connections << connect(SPBrot_angle,SIGNAL(valueChanged(double)),this,SIGNAL(rotation_changed()));
+    connections << connect(SPBrot_angle, &DoubleSpinBox::valueChanged,
+                           this, &rotations::rotation_changed);
 
     BTNapplyrot = new QPushButton();
     BTNapplyrot->setText(tr("Apply"));
-    connections << connect(BTNapplyrot,SIGNAL(clicked()),this,SIGNAL(rotation_changed()));
+    connections << connect(BTNapplyrot, &QPushButton::clicked,
+                           this, &rotations::rotation_changed);
 
     BTNresetrot = new QPushButton();
     BTNresetrot->setText(tr("Reset"));
-    connections << connect(BTNresetrot,SIGNAL(clicked()),this,SLOT(reset_rotation()));
+    connections << connect(BTNresetrot, &QPushButton::clicked,
+                           this, &rotations::reset_rotation);
 
     CHKrotatex = new QCheckBox(FRManimate);
     CHKrotatex->setText(tr("X axis"));
     CHKrotatex->setChecked(false);
-    connections << connect(CHKrotatex, SIGNAL(stateChanged(int)), this, SLOT(CHKrotate_changed()));
+    connections << connect(CHKrotatex, &QCheckBox::stateChanged,
+                           this, &rotations::CHKrotate_changed);
 
     CHKrotatey = new QCheckBox(FRManimate);
     CHKrotatey->setText(tr("Y axis"));
     CHKrotatey->setChecked(false);
-    connections << connect(CHKrotatey, SIGNAL(stateChanged(int)), this, SLOT(CHKrotate_changed()));
+    connections << connect(CHKrotatey, &QCheckBox::stateChanged,
+                           this, &rotations::CHKrotate_changed);
 
     CHKrotatez = new QCheckBox(FRManimate);
     CHKrotatez->setText(tr("Z axis"));
     CHKrotatez->setChecked(false);
-    connections << connect(CHKrotatez, SIGNAL(stateChanged(int)), this, SLOT(CHKrotate_changed()));
+    connections << connect(CHKrotatez, &QCheckBox::stateChanged,
+                           this, &rotations::CHKrotate_changed);
 
     BTNanimation = new QPushButton(QIcon(":/images/empezar.png"),tr("Start"));
     if (startanimation)
         BTNanimation->setText(tr("Stop"));
-    connections << connect(BTNanimation,SIGNAL(clicked()), this, SLOT(BTNanimation_clicked()));
-
+    connections << connect(BTNanimation, &QPushButton::clicked,
+                           this, &rotations::BTNanimation_clicked);
     SLDspeed = new QSlider(Qt::Horizontal);
     SLDspeed->setRange(0,INTERVAL_SCALE);
     SLDspeed->setSingleStep(1);
     SLDspeed->setPageStep(10);
     SLDspeed->setTickPosition(QSlider::TicksBelow);
     SLDspeed->setValue(INTERVAL_INI);
-    connections << connect(SLDspeed,SIGNAL(valueChanged(int)), this, SIGNAL(SLDspeed_changed()));
+    connections << connect(SLDspeed, &QSlider::valueChanged,
+                           this, &rotations::SLDspeed_changed);
 
     FRMrecord = recorddialog->getFRMrecord();
 
