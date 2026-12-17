@@ -494,12 +494,6 @@ void molecule::create_rotation_widgets_and_layouts(){
     connect(SPBrot_angle,QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this,&molecule::rotation_changed);
 
-    QPushButton *BTNapplyrot = new QPushButton();
-    BTNapplyrot->setText(tr("Apply"));
-
-    connect(BTNapplyrot, &QPushButton::clicked,
-            this, &molecule::rotation_changed);
-
     QPushButton *BTNresetrot = new QPushButton();
     BTNresetrot->setText(tr("Reset"));
 
@@ -571,7 +565,6 @@ void molecule::create_rotation_widgets_and_layouts(){
     QHBoxLayout *layout7 = new QHBoxLayout();
     layout7->addStretch();
     layout7->addWidget(BTNresetrot);
-    layout7->addWidget(BTNapplyrot);
     layout7->addStretch();
 
     QGridLayout *layout7b = new QGridLayout();
