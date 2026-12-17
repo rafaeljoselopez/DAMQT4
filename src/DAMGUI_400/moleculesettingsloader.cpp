@@ -70,7 +70,6 @@ void MoleculeSettingsLoader::applyMoleculeSettings(
         if (reader_.vectorValue(
                 section,"position",translation)) {
             mol->settranslation(translation);
-            mol->settranslationButtons();
         }
     }
 
@@ -80,7 +79,6 @@ void MoleculeSettingsLoader::applyMoleculeSettings(
         if (reader_.quaternionValue(
                 section,"rotation",rotation)) {
             mol->setrotation(rotation.normalized());
-            mol->setrotationButtons();
         }
     }
 
