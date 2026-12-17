@@ -80,6 +80,8 @@ public slots:
     void reset_translation();
 
 private:
+    void settranslationButtons();
+
     DoubleSpinBox *SPBstepwheel;         // stride for translation with mouse wheel
     DoubleSpinBox *SPBtras_x;            // x component of translation vector
     DoubleSpinBox *SPBtras_y;            // y component of translation vector

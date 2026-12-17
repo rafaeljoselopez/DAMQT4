@@ -25,12 +25,13 @@
 //
 //	Last version: May 2021
 //
+#include <QCloseEvent>
+#include <QColorDialog>
 #include <QFontDialog>
 #include <QLabel>
 #include <QPoint>
+#include <QSignalBlocker>
 #include <QVBoxLayout>
-#include <QCloseEvent>
-#include <QColorDialog>
 
 #include "translations.h"
 
@@ -150,16 +151,7 @@ void translations::create_translation_layouts(){
 //  Function RBTbohr_changed: toggles between units
 //
 void translations::RBTbohr_changed(){
-    if (RBTbohr->isChecked()){
-        SPBtras_x->setValue(translation.x());
-        SPBtras_y->setValue(translation.y());
-        SPBtras_z->setValue(translation.z());
-    }
-    else{
-        SPBtras_x->setValue(translation.x()*BOHR_TO_ANGSTROM);
-        SPBtras_y->setValue(translation.y()*BOHR_TO_ANGSTROM);
-        SPBtras_z->setValue(translation.z()*BOHR_TO_ANGSTROM);
-    }
+    settranslationButtons();
 }
 
 QVector3D translations::gettranslation(){
@@ -173,6 +165,14 @@ void translations::reset_translation(){
 
 void translations::set_translation(QVector3D a){
     translation = a;
+    settranslationButtons();
+}
+
+void translations::settranslationButtons(){
+    const QSignalBlocker blockerX(SPBtras_x);
+    const QSignalBlocker blockerY(SPBtras_y);
+    const QSignalBlocker blockerZ(SPBtras_z);
+
     if (RBTangstrom->isChecked()){
         SPBtras_x->setValue(translation.x()*BOHR_TO_ANGSTROM);
         SPBtras_y->setValue(translation.y()*BOHR_TO_ANGSTROM);
