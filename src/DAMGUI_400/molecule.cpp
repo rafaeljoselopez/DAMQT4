@@ -5847,6 +5847,7 @@ void molecule::setscaleradii(bool a){
 
 void molecule::settranslation(QVector3D a){
     translation = a;
+    settranslationButtons();
 }
 
 void molecule::setvisible(bool a){
