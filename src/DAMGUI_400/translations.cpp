@@ -167,17 +167,8 @@ QVector3D translations::gettranslation(){
 }
 
 void translations::reset_translation(){
-    SPBtras_x->setValue(0);
-    SPBtras_y->setValue(0);
-    if (RBTangstrom->isChecked()){
-        SPBtras_z->setValue(Z_TRANS_INI*BOHR_TO_ANGSTROM);
-        translation = QVector3D(0,0,Z_TRANS_INI*BOHR_TO_ANGSTROM);
-    }
-    else{
-        SPBtras_z->setValue(Z_TRANS_INI);
-        translation = QVector3D(0,0,Z_TRANS_INI);
-    }
-    translation_changed();
+    set_translation(QVector3D(0,0,Z_TRANS_INI));
+    emit setworldtranslation(translation);
 }
 
 void translations::set_translation(QVector3D a){
@@ -205,13 +196,19 @@ void translations::SPBstepwheel_changed(){
 //
 void translations::translation_changed(){
     if (RBTangstrom->isChecked()){
-        emit setworldtranslation(QVector3D(SPBtras_x->value()*ANGSTROM_TO_BOHR,SPBtras_y->value()*ANGSTROM_TO_BOHR,
-                                SPBtras_z->value()*ANGSTROM_TO_BOHR) );
+        translation = QVector3D(
+            SPBtras_x->value()*ANGSTROM_TO_BOHR,
+            SPBtras_y->value()*ANGSTROM_TO_BOHR,
+            SPBtras_z->value()*ANGSTROM_TO_BOHR);
     }
     else{
-        emit setworldtranslation(QVector3D(SPBtras_x->value(),SPBtras_y->value(),SPBtras_z->value()) );
+        translation = QVector3D(
+            SPBtras_x->value(),
+            SPBtras_y->value(),
+            SPBtras_z->value());
     }
-//    emit setworldtranslation(translation);
+
+    emit setworldtranslation(translation);
 }
 
 //  End of function translation_changed
