@@ -491,7 +491,7 @@ public slots:
     void SPBstepwheel_changed();
     void toggleactive();
     void toggleshowsurf(int);
-    void translation_changed();
+    void translation_changed(int component, double value);
     void TXTcps_changed();
     void TXTfieldlines_changed();
     void TXTforces_changed();

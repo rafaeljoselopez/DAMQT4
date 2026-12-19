@@ -637,13 +637,19 @@ void molecule::create_translation_widgets_and_layouts(){
     settranslationButtons();
 
     connect(SPBtras_x, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
-            this, &molecule::translation_changed);
+            this, [this](double value) {
+                translation_changed(0, value);
+            });
 
     connect(SPBtras_y, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
-            this, &molecule::translation_changed);
+            this, [this](double value) {
+                translation_changed(1, value);
+            });
 
     connect(SPBtras_z, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
-            this, &molecule::translation_changed);
+            this, [this](double value) {
+                translation_changed(2, value);
+            });
 
     QPushButton *BTNresetrans = new QPushButton();
     BTNresetrans->setText(tr("Reset"));
@@ -3836,21 +3842,14 @@ void molecule::toggleshowsurf(int i){
     surfaces.at(i)->toggleshowsurf();
 }
 
-void molecule::translation_changed()
+void molecule::translation_changed(int component, double value)
 {
-    if (angstrom) {
-        translation = QVector3D(
-            SPBtras_x->value() * ANGSTROM_TO_BOHR,
-            SPBtras_y->value() * ANGSTROM_TO_BOHR,
-            SPBtras_z->value() * ANGSTROM_TO_BOHR
-        );
-    } else {
-        translation = QVector3D(
-            SPBtras_x->value(),
-            SPBtras_y->value(),
-            SPBtras_z->value()
-        );
-    }
+    if (component < 0 || component > 2)
+        return;
+
+    translation[component] = angstrom
+                                 ? value * ANGSTROM_TO_BOHR
+                                 : value;
 
     emit updatedisplay();
 }
