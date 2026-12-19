@@ -74,7 +74,7 @@ private slots:
     void create_translation_layouts();
     void RBTbohr_changed();
     void SPBstepwheel_changed();
-    void translation_changed();
+    void translation_changed(int component, double value);
 
 public slots:
     void reset_translation();

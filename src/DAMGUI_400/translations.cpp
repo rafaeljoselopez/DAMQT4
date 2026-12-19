@@ -61,7 +61,9 @@ translations::translations(QWidget *parent) : QWidget()
     SPBtras_x->setEnabled(true);
     connections << connect(SPBtras_x,
                            QOverload<double>::of(&QDoubleSpinBox::valueChanged),
-                           this, &translations::translation_changed);
+                           this, [this](double value) {
+                               translation_changed(0, value);
+                           });
 
     SPBtras_y = new DoubleSpinBox();
     SPBtras_y->setDecimals(2);
@@ -71,7 +73,9 @@ translations::translations(QWidget *parent) : QWidget()
     SPBtras_y->setEnabled(true);
     connections << connect(SPBtras_y,
                            QOverload<double>::of(&QDoubleSpinBox::valueChanged),
-                           this, &translations::translation_changed);
+                           this, [this](double value) {
+                               translation_changed(1, value);
+                           });
 
     SPBtras_z=new DoubleSpinBox();
     SPBtras_z->setDecimals(2);
@@ -81,7 +85,9 @@ translations::translations(QWidget *parent) : QWidget()
     SPBtras_z->setEnabled(true);
     connections << connect(SPBtras_z,
                            QOverload<double>::of(&QDoubleSpinBox::valueChanged),
-                           this, &translations::translation_changed);
+                           this, [this](double value) {
+                               translation_changed(2, value);
+                           });
 
     BTNresetrans = new QPushButton();
     BTNresetrans->setText(tr("Reset"));
@@ -198,19 +204,14 @@ void translations::SPBstepwheel_changed(){
 
 //  Function translation_changed
 //
-void translations::translation_changed(){
-    if (RBTangstrom->isChecked()){
-        translation = QVector3D(
-            SPBtras_x->value()*ANGSTROM_TO_BOHR,
-            SPBtras_y->value()*ANGSTROM_TO_BOHR,
-            SPBtras_z->value()*ANGSTROM_TO_BOHR);
-    }
-    else{
-        translation = QVector3D(
-            SPBtras_x->value(),
-            SPBtras_y->value(),
-            SPBtras_z->value());
-    }
+void translations::translation_changed(int component, double value)
+{
+    if (component < 0 || component > 2)
+        return;
+
+    translation[component] = RBTangstrom->isChecked()
+                                 ? value * ANGSTROM_TO_BOHR
+                                 : value;
 
     emit setworldtranslation(translation);
 }
