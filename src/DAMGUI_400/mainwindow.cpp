@@ -4150,6 +4150,7 @@ void MainWindow::addglWidget(){
     widgets.last()->set_position(QPoint(75,75)*(widgets.length()+plots.length()-1));
     widgets.last()->set_ProjectFolder(ProjectFolder);
     widgets.last()->set_ProjectName(ProjectName);
+    widgets.last()->set_CaptureFolder(ProjectFolder);
     this->movewidgettotop(widgetsknt-1);
     topindex = widgets.length()+plots.length()-1;
     update_dockright();

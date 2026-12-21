@@ -206,7 +206,8 @@ public:
     void retrievemolecule();
     void savegeometry();
     void updateviewport();
-    void setbkgcolor(QColor);  
+    void setbkgcolor(QColor);
+    void set_CaptureFolder(const QString &);
     void set_ProjectFolder(QString);
     void set_ProjectName(QString);
     void setWindowName(QString);

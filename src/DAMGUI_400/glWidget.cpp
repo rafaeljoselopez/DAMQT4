@@ -5991,6 +5991,9 @@ void glWidget::BTNretrieveSettings_clicked()
             set_ProjectFolder(geometryInfo.absolutePath());
             set_ProjectName(geometryInfo.completeBaseName());
 
+            if (molecules->isEmpty())
+                set_CaptureFolder(geometryInfo.absolutePath());
+
             retrievemolecule();
 
             molecule *mol = molecules->last();
@@ -7041,9 +7044,12 @@ void glWidget::setbkgcolor(QColor a){
     bkgcolor = a;
 }
 
+void glWidget::set_CaptureFolder(const QString &name){
+    CaptureFolder = name;
+}
+
 void glWidget::set_ProjectFolder(QString name){
     ProjectFolder = name;
-    CaptureFolder = ProjectFolder;
     recordfilename = ProjectFolder + "/film";
 }
 
