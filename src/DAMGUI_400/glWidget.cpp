@@ -4348,14 +4348,10 @@ void glWidget::capture(){
             (tr("Image files") + ": *.png, *.jpg, *.bmp, *.jpeg, *.ppm, *.xbm, *.xpm, *.tiff"
                 + " (*.png *.jpg *.bmp *.jpeg *.ppm *.xbm *.xpm *.tiff);;"+tr("All files")+" (*)"));
     if (fileName.isEmpty()){
-        QMessageBox msgBox;
-        msgBox.setText(tr("capture"));
-        msgBox.setInformativeText(tr("A file name must be supplied for image saving"));
-        msgBox.setIcon(QMessageBox::Warning);
-        msgBox.exec();
         emit moveToTop(windownumber);
         return;
     }
+
     CaptureFolder = QFileInfo(fileName).path();
     QPoint windowpos = QPoint(window->x(), window->y());
     QSize windowsize = QSize(window->size());
