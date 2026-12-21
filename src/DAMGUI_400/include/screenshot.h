@@ -54,9 +54,7 @@ public:
     bool gettransparentbkg();
     int getimagequality();
     QGroupBox * getFRMcapture();
-    QString getCaptureFolder();
     QString getscalesize();
-    void setCaptureFolder(QString);
 
 signals:
     void take_picture();
@@ -85,8 +83,6 @@ private:
     QRadioButton *RBTscreendef;             // Capture resolution equal to screen resolution
 
     QSpinBox *SPBimagequality;
-
-    QString CaptureFolder;
 
 };
 

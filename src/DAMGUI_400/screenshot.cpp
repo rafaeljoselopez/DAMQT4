@@ -40,9 +40,7 @@ screenshot::screenshot(QWidget *parent) : QWidget()
     FRMcapture = new QGroupBox(tr("Image capture"));
     FRMcapture->setVisible(false);
 
-    CaptureFolder = "";
     FRMresolution = new QGroupBox(tr("Resolution"));
-
 
     FRMscale = new QGroupBox();
     FRMscale->setVisible(false);
@@ -95,20 +93,12 @@ QGroupBox * screenshot::getFRMcapture(){
     return FRMcapture;
 }
 
-QString screenshot::getCaptureFolder(){
-    return CaptureFolder;
-}
-
 QString screenshot::getscalesize(){
     return TXTscalesize->text();
 }
 
 void screenshot::capturexyz(QVector3D v){
     qDebug() << "captured position = " << v;
-}
-
-void screenshot::setCaptureFolder(QString a){
-    CaptureFolder = a;
 }
 
 //          Capture layouts
