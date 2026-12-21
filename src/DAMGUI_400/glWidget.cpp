@@ -5962,9 +5962,6 @@ void glWidget::BTNretrieveSettings_clicked()
 
             const QFileInfo geometryInfo(geometryFile);
 
-            set_ProjectFolder(geometryInfo.absolutePath());
-            set_ProjectName(geometryInfo.completeBaseName());
-
             const QString suffix =
                 QFileInfo(geometryFile).suffix().toLower();
 
@@ -5990,6 +5987,9 @@ void glWidget::BTNretrieveSettings_clicked()
                 emit moveToTop(windownumber);
                 return;
             }
+
+            set_ProjectFolder(geometryInfo.absolutePath());
+            set_ProjectName(geometryInfo.completeBaseName());
 
             retrievemolecule();
 
