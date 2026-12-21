@@ -4340,11 +4340,20 @@ void glWidget::capture(){
         emit moveToTop(windownumber);
         return;
     }
+
+    QString initialDirectory = CaptureFolder;
+
+    if (initialDirectory.isEmpty() || !QDir(initialDirectory).exists())
+        initialDirectory = ProjectFolder;
+
+    if (initialDirectory.isEmpty() || !QDir(initialDirectory).exists())
+        initialDirectory = QDir::homePath();
+
     QFileDialog filedialog(this);
     filedialog.setWindowFlags(Qt::WindowStaysOnTopHint);
-    filedialog.setDirectory(CaptureFolder);
+    filedialog.setDirectory(initialDirectory);
 
-    QString fileName = filedialog.getSaveFileName(this,tr("Save image as ..."), CaptureFolder,
+    QString fileName = filedialog.getSaveFileName(this,tr("Save image as ..."), initialDirectory,
             (tr("Image files") + ": *.png, *.jpg, *.bmp, *.jpeg, *.ppm, *.xbm, *.xpm, *.tiff"
                 + " (*.png *.jpg *.bmp *.jpeg *.ppm *.xbm *.xpm *.tiff);;"+tr("All files")+" (*)"));
     if (fileName.isEmpty()){
