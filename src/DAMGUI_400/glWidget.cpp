@@ -5943,8 +5943,6 @@ void glWidget::BTNretrieveSettings_clicked()
 
     fileIn.close();
 
-    CaptureFolder = QFileInfo(fileName).absolutePath();
-
     const SettingsReader reader(fileName);
     const MoleculeSettingsLoader moleculeLoader(reader);
 
