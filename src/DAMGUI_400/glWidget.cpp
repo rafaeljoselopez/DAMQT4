@@ -7223,6 +7223,9 @@ bool glWidget::addmolecule()
 
     initializeMolecule(mol, false);
 
+    if (CaptureFolder.isEmpty())
+        set_CaptureFolder(molpath);
+
     QVector<double> *charges =
         new QVector<double>(mol->getnumatoms(), 0.0);
 
