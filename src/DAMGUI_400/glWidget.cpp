@@ -4342,8 +4342,8 @@ void glWidget::capture(){
     }
     QFileDialog filedialog(this);
     filedialog.setWindowFlags(Qt::WindowStaysOnTopHint);
-    CaptureFolder = QDLwindow->scrshotdialog->getCaptureFolder();
     filedialog.setDirectory(CaptureFolder);
+
     QString fileName = filedialog.getSaveFileName(this,tr("Save image as ..."), CaptureFolder,
             (tr("Image files") + ": *.png, *.jpg, *.bmp, *.jpeg, *.ppm, *.xbm, *.xpm, *.tiff"
                 + " (*.png *.jpg *.bmp *.jpeg *.ppm *.xbm *.xpm *.tiff);;"+tr("All files")+" (*)"));
@@ -4357,7 +4357,6 @@ void glWidget::capture(){
         return;
     }
     CaptureFolder = QFileInfo(fileName).path();
-    QDLwindow->scrshotdialog->setCaptureFolder(CaptureFolder);
     QPoint windowpos = QPoint(window->x(), window->y());
     QSize windowsize = QSize(window->size());
     window->makeCurrent();
