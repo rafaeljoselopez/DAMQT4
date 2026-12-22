@@ -3389,7 +3389,6 @@ void Viewer2D::BTNprthist_click(){
     printhistfile = fileName;
     TXTprinthist->setText(printhistfile);
     ProjectFolder = QFileInfo(fileName).path();
-    CaptureFolder = ProjectFolder;
     if (!(QFileInfo(printhistfile).suffix() == ".hst_txt")){
         printhistfile = printhistfile+".hst_txt";
     }
