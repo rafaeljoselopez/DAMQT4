@@ -5478,6 +5478,8 @@ void Viewer2D::BTNcapture_click()
     if (fileName.isEmpty())
         return;
 
+    CaptureFolder = QFileInfo(fileName).path();
+
     if (RBTscaledef->isChecked()){
         grafica->setuserdefresol(true);
         QSize sizenew = TXTscalesize->text().toDouble() * grafica->size();
