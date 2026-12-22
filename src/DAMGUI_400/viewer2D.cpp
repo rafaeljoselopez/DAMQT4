@@ -5467,6 +5467,17 @@ void Viewer2D::BTNcapture_click()
 {
     if (!grafica)
         return;
+
+    QFileDialog filedialog(this);
+    filedialog.setWindowFlags(Qt::WindowStaysOnTopHint);
+    filedialog.setDirectory(CaptureFolder);
+    QString fileName = filedialog.getSaveFileName(this,tr("Save image as ..."), CaptureFolder,
+            (tr("Image files") + ": *.png, *.jpg, *.bmp, *.jpeg, *.ppm, *.xbm, *.xpm, *.tiff"
+            + " (*.png *.jpg *.bmp *.jpeg *.ppm *.xbm *.xpm *.tiff);;"+tr("All files")+" (*)"));
+
+    if (fileName.isEmpty())
+        return;
+
     if (RBTscaledef->isChecked()){
         grafica->setuserdefresol(true);
         QSize sizenew = TXTscalesize->text().toDouble() * grafica->size();
@@ -5475,8 +5486,7 @@ void Viewer2D::BTNcapture_click()
                     tr("Size chosen exceeds the highest allowable (%1 x %2)\nTakes the highest compatible ").arg(HIGHEST_RESOL).arg(HIGHEST_RESOL));
             QApplication::restoreOverrideCursor();
             double scale = ((double) HIGHEST_RESOL) / ((double)(max(sizenew.width(),sizenew.height())));
-            sizenew = (scale *  TXTscalesize->text().toDouble()) * grafica->size();
-
+            sizenew = (scale * TXTscalesize->text().toDouble()) * grafica->size();
         }
         grafica->setimagesize(sizenew);
     }
@@ -5488,35 +5498,29 @@ void Viewer2D::BTNcapture_click()
                     tr("Size chosen exceeds the highest allowable (%1 x %2)\nTakes the highest compatible ").arg(HIGHEST_RESOL).arg(HIGHEST_RESOL));
             QApplication::restoreOverrideCursor();
             double scale = ((double) HIGHEST_RESOL) / ((double)(max(sizenew.width(),sizenew.height())));
-            sizenew = (scale *  TXTscalesize->text().toDouble()) * grafica->size();
-
+            sizenew = (scale * TXTscalesize->text().toDouble()) * grafica->size();
         }
         grafica->setimagesize(sizenew);
     }
     else{
         grafica->setuserdefresol(false);
     }
-    QFileDialog filedialog(this);
-    filedialog.setWindowFlags(Qt::WindowStaysOnTopHint);
-    filedialog.setDirectory(CaptureFolder);
-    QString fileName = filedialog.getSaveFileName(this,tr("Save image as ..."), CaptureFolder,
-            (tr("Image files") + ": *.png, *.jpg, *.bmp, *.jpeg, *.ppm, *.xbm, *.xpm, *.tiff"
-            + " (*.png *.jpg *.bmp *.jpeg *.ppm *.xbm *.xpm *.tiff);;"+tr("All files")+" (*)"));
+
     grafica->plotfile = fileName;
     grafica->setimagequality(SPBimagequality->value());
-    if (!grafica->plotfile.isEmpty()){
-        QString filter=QFileInfo(grafica->plotfile).suffix();
-        if (filter.toUpper() == "PNG") grafica->tipo = "PNG";
-        else if (filter.toUpper() == "JPG") grafica->tipo = "JPG";
-        else if (filter.toUpper() == "BMP") grafica->tipo = "BMP";    
-        else if (filter.toUpper() == "JPEG") grafica->tipo = "JPEG";    
-        else if (filter.toUpper() == "PPM") grafica->tipo = "PPM";
-        else if (filter.toUpper() == "XBM") grafica->tipo = "XBM";
-        else if (filter.toUpper() == "XPM") grafica->tipo = "XPM";    
-        else if (filter.toUpper() == "TIFF") grafica->tipo = "TIFF";
-        else grafica->tipo = nullpointer; // Default: tries to imagine the format
-        grafica->capture_image();
-    }    
+
+    QString filter=QFileInfo(grafica->plotfile).suffix();
+    if (filter.toUpper() == "PNG") grafica->tipo = "PNG";
+    else if (filter.toUpper() == "JPG") grafica->tipo = "JPG";
+    else if (filter.toUpper() == "BMP") grafica->tipo = "BMP";
+    else if (filter.toUpper() == "JPEG") grafica->tipo = "JPEG";
+    else if (filter.toUpper() == "PPM") grafica->tipo = "PPM";
+    else if (filter.toUpper() == "XBM") grafica->tipo = "XBM";
+    else if (filter.toUpper() == "XPM") grafica->tipo = "XPM";
+    else if (filter.toUpper() == "TIFF") grafica->tipo = "TIFF";
+    else grafica->tipo = nullpointer; // Default: tries to imagine the format
+
+    grafica->capture_image();
 }
 
 void Viewer2D::CHKtranspbgcapture_changed(){
