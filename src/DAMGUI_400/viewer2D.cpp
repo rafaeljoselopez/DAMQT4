@@ -2306,9 +2306,10 @@ void Viewer2D::importfieldfile_dialog()
         tr("All files")+" (*)");
     if (fileName.length()==0) return;
     ProjectFolder = QFileInfo(fileName).path();
-    CaptureFolder = ProjectFolder;
     TXTfield->setText(fileName);
     if (readfieldfile(fileName)){
+        if (CaptureFolder.isEmpty())
+            CaptureFolder = ProjectFolder;
         plot_field2D();
     }
 }
@@ -2323,11 +2324,12 @@ void Viewer2D::importhstfile_dialog()
                 + " *.hst " + " (*.hst);;"+tr("All files")+" (*)");
     if (fileName.length()==0) return;
     ProjectFolder = QFileInfo(fileName).path();
-    CaptureFolder = ProjectFolder;
     TXTsghist->setText(fileName);
     printhistfile = ProjectFolder+"/"+QFileInfo(TXTsghist->text()).completeBaseName()+".hst_txt";
     TXTprinthist->setText(printhistfile);
     if (readhstfile(fileName)){
+        if (CaptureFolder.isEmpty())
+            CaptureFolder = ProjectFolder;
         plot_sghist();
     }
 }
@@ -2523,9 +2525,10 @@ void Viewer2D::importcntfile_dialog()
                 + " .cnt " + " (*.cnt);;"+tr("All files")+" (*)");
     if (fileName.length()==0) return;
     ProjectFolder = QFileInfo(fileName).path();
-    CaptureFolder = ProjectFolder;
     TXTcontour->setText(fileName);
     if (readcntfile(fileName)){
+        if (CaptureFolder.isEmpty())
+            CaptureFolder = ProjectFolder;
         plot_cnt();
     }
 }
@@ -3975,9 +3978,10 @@ void Viewer2D::importfradfile_dialog()
                 + " *.frad *.drvfrad *.drv2frad " + " (*.frad *.drvfrad *.drv2frad);;"+tr("All files")+" (*)");
     if (fileName.length()==0) return;
     ProjectFolder = QFileInfo(fileName).path();
-    CaptureFolder = ProjectFolder;
     TXTfrads->setText(fileName);
     if (readfradfile(fileName)){
+        if (CaptureFolder.isEmpty())
+            CaptureFolder = ProjectFolder;
         plot_frads();
     }
 }
@@ -4480,9 +4484,10 @@ void Viewer2D::importcpsfile_dialog()
                 + " *cps-?.xyz " + " (*cps-?.xyz);;"+tr("All files")+" (*)");
     if (fileName.length()==0) return;
     ProjectFolder = QFileInfo(fileName).path();
-    CaptureFolder = ProjectFolder;
     TXTcps->setText(fileName);
     if (readcpsfile(fileName)){
+        if (CaptureFolder.isEmpty())
+            CaptureFolder = ProjectFolder;
         plotcps = true;
         plot_cps();
     }
@@ -4640,9 +4645,10 @@ void Viewer2D::importbasinsfile_dialog()
         return;
     }
     ProjectFolder = QFileInfo(fileName).path();
-    CaptureFolder = ProjectFolder;
     TXTbasins->setText(fileName);
     if (readbasinsfile(fileName)){
+        if (CaptureFolder.isEmpty())
+            CaptureFolder = ProjectFolder;
         CHKbasins->setChecked(true);
         plot_basins();
     }
