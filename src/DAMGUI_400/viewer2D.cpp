@@ -27,6 +27,7 @@
 #include "viewer2D.h"
 
 #include <QRegularExpression>
+#include <QSignalBlocker>
 #include <QtDebug>
 #include <cmath>
 #include "IniFile.h"
@@ -3263,7 +3264,11 @@ bool Viewer2D::readfieldfile(QString filename)
     grafica->setcenterslabel();
     grafica->setbonds();
     plotcps = false;
-    CHKbasins->setChecked(false);
+    {
+        const QSignalBlocker blocker(CHKbasins);
+        CHKbasins->setChecked(false);
+    }
+    grafica->setplotbasins(false);
     QApplication::restoreOverrideCursor();
     if (elines->count() < 1 || (elines->count() == 4 && maxCurveLength == 2)){
         QMessageBox::information(this,tr("DAMQT"),
