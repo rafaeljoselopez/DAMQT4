@@ -6099,9 +6099,19 @@ void Viewer2D::BTNretrieveSettings_click(){
             qv=QString(v.c_str());
             QStringList labelslist = qv.split(",");
             if (suf == "hst"){
-                grafica->sghistlabels->clear();
-                for (int i = 0 ; i < labelslist.length() ; i++){
-                    grafica->sghistlabels->append(labelslist.at(i));
+                if (labelslist.count() == grafica->sghistlabels->count()){
+                    grafica->sghistlabels->clear();
+                    for (int i = 0 ; i < labelslist.length() ; i++){
+                        grafica->sghistlabels->append(labelslist.at(i));
+                    }
+                }
+                else{
+                    QMessageBox::warning(this, tr("Retrieve settings"),
+                        tr("The number of saved histogram labels (%1) does not "
+                           "match the number of loaded curves (%2). "
+                           "The default histogram labels will be retained.")
+                        .arg(labelslist.count())
+                        .arg(grafica->sghistlabels->count()));
                 }
             }
             else if (suf == "frad" || suf == "drvfrad" || suf == "drv2frad"){
