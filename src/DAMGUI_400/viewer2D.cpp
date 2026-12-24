@@ -3524,6 +3524,7 @@ void Viewer2D::deletesghist(int indfun){
 
         for (int i = 0 ; i < nhistpart.count() ; i++){
             if (indfun <= knt){
+                loadedfiles.removeAt(i);
                 sgdata.remove(i);
                 sgdataori.remove(i);
                 sgx.remove(i);
