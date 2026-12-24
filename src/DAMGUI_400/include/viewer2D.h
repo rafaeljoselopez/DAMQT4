@@ -653,7 +653,7 @@ private:
     void plot_basins();
     void plot_cps();
     void plot_frads();
-    void plot_cnt();
+    void plot_cnt(bool newData = false);
     void plot_sghist();
     void setTitle();
 };

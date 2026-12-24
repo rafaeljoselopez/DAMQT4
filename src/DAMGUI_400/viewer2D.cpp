@@ -2530,13 +2530,13 @@ void Viewer2D::importcntfile_dialog()
     if (readcntfile(fileName)){
         if (CaptureFolder.isEmpty())
             CaptureFolder = ProjectFolder;
-        plot_cnt();
+        plot_cnt(true);
     }
 }
 
 //  Plots contour lines
 //
-void Viewer2D::plot_cnt()
+void Viewer2D::plot_cnt(bool newData)
 {
     QApplication::setOverrideCursor(Qt::WaitCursor);
     grafica->contourMap.clear();
@@ -2700,15 +2700,23 @@ void Viewer2D::plot_cnt()
     }
     grafica->updatecontourlabels();
     grafica->setcenterlabelrect();
-    grafica->refreshPixmap();
-    grafica->updateallcenterslabelsrect();
+    if (!newData){
+        grafica->refreshPixmap();
+        grafica->updateallcenterslabelsrect();
+    }
 //    Sets the plot type to contourplot plot, and optionally to field (superimpose), disables curve and sigma hole histogram plot
     grafica->setfradplot(false);
     grafica->setsghistplot(false);
     grafica->setcontourplot(true);
     if (!superimpose) grafica->setfieldplot(false);
-    grafica->refreshPixmap();
-    grafica->update();
+    if (newData){
+        grafica->updateplot();
+    }
+    else{
+        grafica->refreshPixmap();
+        grafica->update();
+    }
+
     delete[] data;
     delete map;
     delete m;
@@ -2811,16 +2819,24 @@ bool Viewer2D::readcntfile(QString filename)
         grafica->setvmin(vmincnt);
         grafica->setvmax(vmaxcnt);
     }
+
     grafica->setnu(nu);
     grafica->setnv(nv);
     grafica->setaspectratio(true);
     grafica->setmulticolor(false);
     grafica->setplotcps(false);
     grafica->curvelabels->clear();
-    CHKbasins->setChecked(false);
+    {
+        const QSignalBlocker blocker(CHKbasins);
+        CHKbasins->setChecked(false);
+    }
+    grafica->setplotbasins(false);
     CHKmulticolor->setChecked(false);
-    CHKaspectratio->setChecked(true);
-    CHKaspectratio_changed();
+    {
+        const QSignalBlocker blocker(CHKaspectratio);
+        CHKaspectratio->setChecked(true);
+    }
+
     if (CHKcontourslabel->isChecked()){
             grafica->setshowcontourlabels(true);
     }
@@ -6041,7 +6057,7 @@ void Viewer2D::BTNretrieveSettings_click(){
                 }
                 else if (suf == "cnt"){
                     readcntfile(file);
-                    plot_cnt();
+                    plot_cnt(true);
                     ProjectFolder = QFileInfo(file).path();
                     TXTcontour->setText(file);
                 }
