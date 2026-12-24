@@ -3585,6 +3585,14 @@ void Viewer2D::plot_sghist()
             }
         }
     }
+
+    if (sghist_data.isEmpty()){
+        minx = 0.;
+        maxx = 1.;
+        miny = 0.;
+        maxy = 1.;
+    }
+
     grafica->setmulticolor(true);
 
     CHKaspectratio->setChecked(false);
