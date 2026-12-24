@@ -656,6 +656,7 @@ private:
     void plot_cnt(bool newData = false);
     void plot_sghist();
     void setTitle();
+    void updateMulticolorState();
 };
 
 #endif	/* VIEWER2D_H */

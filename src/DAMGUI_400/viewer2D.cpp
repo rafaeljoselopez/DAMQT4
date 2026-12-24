@@ -2480,26 +2480,23 @@ void Viewer2D::CHKcontourslabel_changed(){
     emit moveToTop(viewernumber);
 }
 
+void Viewer2D::updateMulticolorState()
+{
+    const bool multicolor = CHKmulticolor->isChecked();
+
+    grafica->setmulticolor(multicolor);
+
+    LBLpositivecontourcolor->setVisible(!multicolor);
+    LBLnegativecontourcolor->setVisible(!multicolor);
+    LBLzerocontourcolor->setVisible(!multicolor);
+    BTNpositivecontourcolor->setVisible(!multicolor);
+    BTNnegativecontourcolor->setVisible(!multicolor);
+    BTNzerocontourcolor->setVisible(!multicolor);
+}
+
 void Viewer2D::CHKmulticolor_changed()
 {
-    if (CHKmulticolor->isChecked()){
-        grafica->setmulticolor(true);
-        LBLpositivecontourcolor->setVisible(false);
-        LBLnegativecontourcolor->setVisible(false);
-        LBLzerocontourcolor->setVisible(false);
-        BTNpositivecontourcolor->setVisible(false);
-        BTNnegativecontourcolor->setVisible(false);
-        BTNzerocontourcolor->setVisible(false);
-    }
-    else{
-        grafica->setmulticolor(false);
-        LBLpositivecontourcolor->setVisible(true);
-        LBLnegativecontourcolor->setVisible(true);
-        LBLzerocontourcolor->setVisible(true);
-        BTNpositivecontourcolor->setVisible(true);
-        BTNnegativecontourcolor->setVisible(true);
-        BTNzerocontourcolor->setVisible(true);
-    }
+    updateMulticolorState();
     grafica->refreshPixmap();
     grafica->update();
     emit moveToTop(viewernumber);
@@ -2831,7 +2828,11 @@ bool Viewer2D::readcntfile(QString filename)
         CHKbasins->setChecked(false);
     }
     grafica->setplotbasins(false);
-    CHKmulticolor->setChecked(false);
+    {
+        const QSignalBlocker blocker(CHKmulticolor);
+        CHKmulticolor->setChecked(false);
+    }
+    updateMulticolorState();
     {
         const QSignalBlocker blocker(CHKaspectratio);
         CHKaspectratio->setChecked(true);
