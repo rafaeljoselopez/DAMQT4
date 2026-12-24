@@ -5618,7 +5618,7 @@ void Viewer2D::BTNsaveSettings_click(){
     }
     QTextStream outfile(&fileout); // Buffer for writing to fileout
     QByteArray buff;
-    if (CHKsettingsfile->isChecked()){
+    if (CHKsettingsfile->isChecked() && !loadedfiles.isEmpty()){
         buff.append("[V2DFILE]\n");
         QString files = loadedfiles.at(0);
         for (int i = 1 ; i < loadedfiles.length() ; i++){
