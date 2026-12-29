@@ -6045,10 +6045,10 @@ void Viewer2D::BTNretrieveSettings_click(){
         grafica->refreshPixmap();
     }
     if (CHKsettingsfile->isChecked()){
-        loadedfiles.clear();
         v = CIniFile::GetValue("files","V2DFILE",file);
         QString suf;
         if (!v.empty()){
+            loadedfiles.clear();
             qv=QString(v.c_str());
             QStringList filelist = qv.split(",");
             frdata.clear();
