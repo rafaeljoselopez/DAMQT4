@@ -5691,6 +5691,7 @@ void Viewer2D::BTNsaveSettings_click(){
         buff.append("xsupzoom="+QString("%1").arg(TXTxsup->text().toDouble())+"\n");
         buff.append("yinfzoom="+QString("%1").arg(TXTyinf->text().toDouble())+"\n");
         buff.append("ysupzoom="+QString("%1").arg(TXTysup->text().toDouble())+"\n");
+        buff.append("keepaspectratio="+QString("%1").arg(CHKaspectratio->isChecked())+"\n");
     }
     if (CHKsettingsMargins->isChecked()){
         buff.append("[V2DMARGINS]\n");
@@ -6107,6 +6108,21 @@ void Viewer2D::BTNretrieveSettings_click(){
     }
     if (CHKsettingsZoom->isChecked()){
         bool zoomLimitsFound = false;
+        bool aspectRatioChanged = false;
+
+        v = CIniFile::GetValue("keepaspectratio","V2DZOOM",file);
+        if (v == "0" || v == "1"){
+            const bool keepAspectRatio = (v == "1");
+
+            aspectRatioChanged =
+                (grafica->getaspectratio() != keepAspectRatio);
+
+            {
+                const QSignalBlocker blocker(CHKaspectratio);
+                CHKaspectratio->setChecked(keepAspectRatio);
+            }
+            grafica->setaspectratio(keepAspectRatio);
+        }
 
         v = CIniFile::GetValue("xinfzoom","V2DZOOM",file);
         if (!v.empty()){
@@ -6134,6 +6150,9 @@ void Viewer2D::BTNretrieveSettings_click(){
         }
         if (zoomLimitsFound){
             execzoomreg();
+        }
+        if (aspectRatioChanged){
+            grafica->updateplot();
         }
     }
     CaptureFolder = ProjectFolder;
