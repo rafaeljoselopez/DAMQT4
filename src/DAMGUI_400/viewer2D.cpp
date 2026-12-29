@@ -5966,29 +5966,7 @@ void Viewer2D::BTNretrieveSettings_click(){
             SPBLeftMargin->setValue(grafica->getLeftMargin()+fm.maxWidth()-fmori.maxWidth());
         }
     }
-    if (CHKsettingsZoom->isChecked()){
-        v = CIniFile::GetValue("xinfzoom","V2DZOOM",file);
-        if (!v.empty()){
-            qv=QString(v.c_str());
-            TXTxinf->setText(qv);
-        }
-        v = CIniFile::GetValue("xsupzoom","V2DZOOM",file);
-        if (!v.empty()){
-            qv=QString(v.c_str());
-            TXTxsup->setText(qv);
-        }
-        v = CIniFile::GetValue("yinfzoom","V2DZOOM",file);
-        if (!v.empty()){
-            qv=QString(v.c_str());
-            TXTyinf->setText(qv);
-        }
-        v = CIniFile::GetValue("ysupzoom","V2DZOOM",file);
-        if (!v.empty()){
-            qv=QString(v.c_str());
-            TXTysup->setText(qv);
-        }
-        execzoomreg();
-    }
+
     if (CHKsettingsMargins->isChecked()){
         v = CIniFile::GetValue("bottommargin","V2DMARGINS",file);
         if (!v.empty()){
@@ -6125,6 +6103,37 @@ void Viewer2D::BTNretrieveSettings_click(){
                 }
             }
             grafica->refreshPixmap();
+        }
+    }
+    if (CHKsettingsZoom->isChecked()){
+        bool zoomLimitsFound = false;
+
+        v = CIniFile::GetValue("xinfzoom","V2DZOOM",file);
+        if (!v.empty()){
+            qv=QString(v.c_str());
+            TXTxinf->setText(qv);
+            zoomLimitsFound = true;
+        }
+        v = CIniFile::GetValue("xsupzoom","V2DZOOM",file);
+        if (!v.empty()){
+            qv=QString(v.c_str());
+            TXTxsup->setText(qv);
+            zoomLimitsFound = true;
+        }
+        v = CIniFile::GetValue("yinfzoom","V2DZOOM",file);
+        if (!v.empty()){
+            qv=QString(v.c_str());
+            TXTyinf->setText(qv);
+            zoomLimitsFound = true;
+        }
+        v = CIniFile::GetValue("ysupzoom","V2DZOOM",file);
+        if (!v.empty()){
+            qv=QString(v.c_str());
+            TXTysup->setText(qv);
+            zoomLimitsFound = true;
+        }
+        if (zoomLimitsFound){
+            execzoomreg();
         }
     }
     CaptureFolder = ProjectFolder;
