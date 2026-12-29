@@ -5971,25 +5971,21 @@ void Viewer2D::BTNretrieveSettings_click(){
         if (!v.empty()){
             qv=QString(v.c_str());
             TXTxinf->setText(qv);
-            grafica->setxmin(TXTxinf->text().toInt());
         }
         v = CIniFile::GetValue("xsupzoom","V2DZOOM",file);
         if (!v.empty()){
             qv=QString(v.c_str());
             TXTxsup->setText(qv);
-            grafica->setxmax(TXTxsup->text().toInt());
         }
         v = CIniFile::GetValue("yinfzoom","V2DZOOM",file);
         if (!v.empty()){
             qv=QString(v.c_str());
             TXTyinf->setText(qv);
-            grafica->setymin(TXTyinf->text().toInt());
         }
         v = CIniFile::GetValue("ysupzoom","V2DZOOM",file);
         if (!v.empty()){
             qv=QString(v.c_str());
             TXTysup->setText(qv);
-            grafica->setymax(TXTysup->text().toInt());
         }
         execzoomreg();
     }
