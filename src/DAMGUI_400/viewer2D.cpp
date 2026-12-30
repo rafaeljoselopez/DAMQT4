@@ -5692,6 +5692,18 @@ void Viewer2D::BTNsaveSettings_click(){
         buff.append("yinfzoom="+QString("%1").arg(TXTyinf->text().toDouble())+"\n");
         buff.append("ysupzoom="+QString("%1").arg(TXTysup->text().toDouble())+"\n");
         buff.append("keepaspectratio="+QString("%1").arg(CHKaspectratio->isChecked())+"\n");
+
+        if (grafica->getfradplot()){
+            int radialMode = 0;
+            if (RBTr2flm->isChecked()){
+                radialMode = 1;
+            }
+            else if (RBTr2l2flm->isChecked()){
+                radialMode = 2;
+            }
+            buff.append("[V2DFRAD]\n");
+            buff.append("radialmode="+QString::number(radialMode)+"\n");
+        }
     }
     if (CHKsettingsMargins->isChecked()){
         buff.append("[V2DMARGINS]\n");
@@ -6019,6 +6031,35 @@ void Viewer2D::BTNretrieveSettings_click(){
         grafica->setAutoFillBackground(true);
         grafica->refreshPixmap();
     }
+    QRadioButton *savedRadialMode = nullptr;
+
+    if (CHKsettingsZoom->isChecked()){
+        v = CIniFile::GetValue("radialmode","V2DFRAD",file);
+
+        if (v == "0"){
+            savedRadialMode = RBTradfactor;
+        }
+        else if (v == "1"){
+            savedRadialMode = RBTr2flm;
+        }
+        else if (v == "2"){
+            savedRadialMode = RBTr2l2flm;
+        }
+    }
+
+    auto restoreRadialMode = [&]() -> bool {
+        if (!savedRadialMode || savedRadialMode->isChecked()){
+            return false;
+        }
+
+        const QSignalBlocker blocker1(RBTradfactor);
+        const QSignalBlocker blocker2(RBTr2flm);
+        const QSignalBlocker blocker3(RBTr2l2flm);
+
+        savedRadialMode->setChecked(true);
+
+        return true;
+    };
     if (CHKsettingsfile->isChecked()){
         v = CIniFile::GetValue("files","V2DFILE",file);
         QString suf;
@@ -6054,6 +6095,7 @@ void Viewer2D::BTNretrieveSettings_click(){
                 }
                 else if (suf == "frad" || suf == "drvfrad" || suf == "drv2frad"){
                     readfradfile(file);
+                    restoreRadialMode();
                     plot_frads();
                     ProjectFolder = QFileInfo(file).path();
                     TXTfrads->setText(file);
@@ -6104,6 +6146,11 @@ void Viewer2D::BTNretrieveSettings_click(){
                 }
             }
             grafica->refreshPixmap();
+        }
+    }
+    if (grafica->getfradplot() && !frdata.isEmpty()){
+        if (restoreRadialMode()){
+            plot_frads();
         }
     }
     if (CHKsettingsZoom->isChecked()){
